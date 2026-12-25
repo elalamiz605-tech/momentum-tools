@@ -1,104 +1,343 @@
+import { passphrase } from "./phrase";
+import { checkDimensions } from "./image-limit";
 const el = <T extends HTMLElement = HTMLInputElement>(selector: string) =>
   document.querySelector<T>(selector)!;
-const tool = Number(el(".panel")?.dataset.tool);
-const download = el<HTMLAnchorElement>("#download");
-const error = el("[role=alert]");
-if (tool === 1 || tool === 2) {
+const panel = el(".panel"),
+  tool = Number(panel?.dataset.tool),
+  lang = document.documentElement.lang;
+const t = (en: string, fr: string, es: string) =>
+  lang === "fr" ? fr : lang === "es" ? es : en;
+const error = el("[role=alert]"),
+  download = el<HTMLAnchorElement>("#download");
+function alertUser(message = "") {
+  error.textContent = message;
+  error.hidden = !message;
+}
+const status = el("#status");
+function bytes(n: number) {
+  const mb = n >= 1e6;
+  return (
+    new Intl.NumberFormat(lang, { maximumFractionDigits: 2 }).format(
+      n / (mb ? 1e6 : 1000),
+    ) +
+    " " +
+    (mb ? t("MB", "Mo", "MB") : t("kB", "Ko", "kB"))
+  );
+}
+if ([1, 2, 9].includes(tool)) {
   const file = el("#file"),
     quality = el("#quality"),
     preview = el<HTMLImageElement>("#preview"),
-    status = el("#status");
-  let version = 0,
-    url = "",
-    timer = 0;
+    original = el<HTMLImageElement>("#original"),
+    width = el("#width"),
+    target = el("#target"),
+    format = el("#format");
+  let timer = 0,
+    revision = 0,
+    src = "",
+    url = "";
+  const limit = t(
+    "Use an image up to 25 MB and 32 MP.",
+    "Limites de 25 Mo et 32 MP. Réduisez les dimensions.",
+    "Usa una imagen de hasta 25 MB y 32 MP.",
+  );
   function update() {
-    const id = ++version;
+    const id = ++revision;
     clearTimeout(timer);
-    if (url) URL.revokeObjectURL(url);
-    preview.hidden = download.hidden = error.hidden = true;
+    alertUser();
+    URL.revokeObjectURL(url);
+    download.hidden = preview.hidden = true;
     status.textContent = "";
-    if (quality) el("#percent").textContent = quality.value + "%";
+    el("#quality-box").hidden = format?.value === "png";
+    el("#percent").textContent = quality.value + "%";
     const f = file.files?.[0];
     if (!f) return;
-    status.textContent = "…";
+    if (f.size > 25e6) return alertUser(limit);
+    if (!["image/jpeg", "image/webp", "image/png"].includes(f.type))
+      return alertUser(
+        t(
+          "Choose JPG, PNG or WebP.",
+          "Choisissez JPG, PNG ou WebP.",
+          "Elige JPG, PNG o WebP.",
+        ),
+      );
+    if (
+      (width && !width.checkValidity()) ||
+      (target && !target.checkValidity())
+    )
+      return alertUser(
+        t(
+          "Check the numeric limit.",
+          "Vérifiez la limite numérique.",
+          "Comprueba el límite numérico.",
+        ),
+      );
+    status.textContent = t("Processing…", "Traitement…", "Procesando…");
     timer = window.setTimeout(async () => {
       try {
-        if (
-          f.size > 25e6 ||
-          !["image/jpeg", "image/webp", "image/png"].includes(f.type)
-        )
-          throw Error();
+        await checkDimensions(f);
+        if (id !== revision) return;
         const bitmap = await createImageBitmap(f);
         const c = document.createElement("canvas");
         try {
-          if (id !== version) return;
-          if (bitmap.width * bitmap.height > 32e6) throw Error();
-          c.width = bitmap.width;
-          c.height = bitmap.height;
+          if (id !== revision) return;
+          const w = width ? Number(width.value || 1200) : bitmap.width,
+            h = Math.max(1, Math.round((bitmap.height * w) / bitmap.width));
+          if (
+            bitmap.width * bitmap.height > 32e6 ||
+            w * h > 32e6 ||
+            Math.max(w, h) > 32767
+          )
+            throw RangeError();
+          if (!src) {
+            src = URL.createObjectURL(f);
+            original.src = src;
+            original.hidden = false;
+          }
+          c.width = w;
+          c.height = h;
           const ctx = c.getContext("2d")!;
-          const type = quality
-            ? f.type === "image/jpeg"
-              ? "jpeg"
-              : "webp"
-            : el("#format").value;
+          const type =
+            format?.value ?? (f.type === "image/jpeg" ? "jpeg" : "webp");
           if (type === "jpeg") {
             ctx.fillStyle = "white";
-            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.fillRect(0, 0, w, h);
           }
-          ctx.drawImage(bitmap, 0, 0);
-          const blob = await new Promise<Blob | null>((resolve) =>
-            c.toBlob(
-              resolve,
-              "image/" + type,
-              quality ? +quality.value / 100 : 0.94,
-            ),
-          );
-          if (id !== version) return;
-          if (!blob || blob.type !== "image/" + type) throw Error();
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(bitmap, 0, 0, w, h);
+          const sourceSize = bitmap.width + "×" + bitmap.height;
+          bitmap.close();
+          async function encode(q: number) {
+            const b = await new Promise<Blob | null>((resolve) =>
+              c.toBlob(resolve, "image/" + type, q / 100),
+            );
+            if (!b || b.type !== "image/" + type) throw Error();
+            return b;
+          }
+          let q = +quality.value,
+            blob = await encode(q);
+          const max = Number(target?.value || 0) * 1000;
+          if (max && blob.size > max) {
+            let lo = 1,
+              hi = q - 1;
+            while (lo <= hi && id === revision) {
+              const mid = Math.floor((lo + hi) / 2),
+                candidate = await encode(mid);
+              if (candidate.size <= max) {
+                q = mid;
+                blob = candidate;
+                lo = mid + 1;
+              } else hi = mid - 1;
+            }
+            if (id !== revision) return;
+            if (blob.size > max) {
+              status.textContent = "";
+              return alertUser(
+                t(
+                  "Target too small. Reduce dimensions first.",
+                  "Cible trop basse. Réduisez d’abord les dimensions.",
+                  "Objetivo demasiado bajo. Reduce primero las dimensiones.",
+                ),
+              );
+            }
+          }
+          if (id !== revision) return;
           url = URL.createObjectURL(blob);
           preview.src = download.href = url;
-          download.download = "momentum." + (type === "jpeg" ? "jpg" : type);
+          download.download =
+            (f.name.replace(/\.[^.]*$/, "") || "image") +
+            "-momentum." +
+            (type === "jpeg" ? "jpg" : type);
+          const gain = (blob.size / f.size - 1) * 100;
           status.textContent =
-            f.size + " B → " + blob.size + " B · " + type.toUpperCase();
+            sourceSize +
+            " → " +
+            w +
+            "×" +
+            h +
+            " px · " +
+            type.toUpperCase() +
+            " · " +
+            bytes(f.size) +
+            " → " +
+            bytes(blob.size) +
+            " (" +
+            gain.toLocaleString(lang, {
+              maximumFractionDigits: 1,
+              signDisplay: "exceptZero",
+            }) +
+            " %)" +
+            (type === "png" ? "" : " · " + q + "%") +
+            (gain > 0
+              ? t(
+                  " · Larger file",
+                  " · Fichier plus lourd",
+                  " · Archivo más pesado",
+                )
+              : "");
           preview.hidden = download.hidden = false;
         } finally {
           bitmap.close();
+          c.width = c.height = 0;
         }
-      } catch {
-        if (id === version) {
+      } catch (e) {
+        if (id === revision) {
           status.textContent = "";
-          error.hidden = false;
+          alertUser(
+            e instanceof RangeError
+              ? limit
+              : t(
+                  "Cannot decode or export. Try a smaller image.",
+                  "Lecture ou export impossible. Essayez une image plus petite.",
+                  "No se pudo leer o exportar. Prueba una imagen más pequeña.",
+                ),
+          );
         }
       }
     }, 150);
   }
-  file.onchange = update;
-  (quality || el("#format")).oninput = update;
+  file.onchange = () => {
+    URL.revokeObjectURL(src);
+    src = "";
+    original.hidden = true;
+    original.removeAttribute("src");
+    update();
+  };
+  panel.oninput = (e) => {
+    if (e.target !== file) update();
+  };
+  panel.ondragover = (e) => e.preventDefault();
+  panel.ondrop = (e) => {
+    e.preventDefault();
+    if (e.dataTransfer?.files.length) {
+      file.files = e.dataTransfer.files;
+      file.dispatchEvent(new Event("change"));
+    }
+  };
+  el("#reset").onclick = () => {
+    file.value = "";
+    quality.value = quality.defaultValue;
+    if (width) width.value = width.defaultValue;
+    if (target) target.value = "";
+    if (format) format.value = "jpeg";
+    file.dispatchEvent(new Event("change"));
+  };
+  update();
 }
 if (tool === 3) {
-  const text = el("#qr"),
-    canvas = el<HTMLCanvasElement>("canvas");
-  let revision = 0;
-  text.oninput = async () => {
+  const input = el("#qr"),
+    kind = el<HTMLSelectElement>("#kind"),
+    extra = el("#extra"),
+    canvas = el<HTMLCanvasElement>("canvas"),
+    svg = el<HTMLAnchorElement>("#svg");
+  let revision = 0,
+    url = "";
+  function payload() {
+    const s = input.value.trim(),
+      v = extra.value;
+    const escapeWifi = (x: string) => x.replace(/[\\;,:"]/g, "\\$&");
+    const escapeCard = (x: string) =>
+      x.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+    switch (kind.value) {
+      case "Wi-Fi":
+        return (
+          "WIFI:T:WPA;S:" +
+          escapeWifi(input.value) +
+          ";P:" +
+          escapeWifi(v) +
+          ";;"
+        );
+      case "vCard":
+        return [
+          "BEGIN:VCARD",
+          "VERSION:3.0",
+          "N:" + escapeCard(s) + ";;;;",
+          "FN:" + escapeCard(s),
+          "TEL:" + escapeCard(v),
+          "END:VCARD",
+        ].join("\r\n");
+      case "tel":
+        return "tel:" + s.replace(/[^+0-9]/g, "");
+      case "Email":
+        return "mailto:" + encodeURIComponent(s).replace("%40", "@");
+      default:
+        return input.value;
+    }
+  }
+  kind.onchange = () => {
+    input.value = extra.value = "";
+    const wifi = kind.value === "Wi-Fi";
+    extra.type = wifi ? "password" : "tel";
+    el("#extra-box").hidden = !(wifi || kind.value === "vCard");
+    el("#extra-label").textContent = wifi
+      ? t("WPA password", "Mot de passe WPA", "Contraseña WPA")
+      : t("Phone", "Téléphone", "Teléfono");
+    el("#prompt").textContent = wifi
+      ? "SSID"
+      : kind.value === "vCard"
+        ? t("Name", "Nom", "Nombre")
+        : kind.selectedOptions[0].text;
+    render();
+  };
+  async function render() {
     const id = ++revision;
-    canvas.hidden = download.hidden = error.hidden = true;
-    if (!text.value) return;
+    URL.revokeObjectURL(url);
+    alertUser();
+    canvas.hidden = download.hidden = svg.hidden = true;
+    status.textContent = input.value.length + " / 1500";
+    if (!input.value.trim() || (kind.value === "Wi-Fi" && !extra.value)) return;
     try {
       const qr = await import("qrcode");
       if (id !== revision) return;
-      await qr.toCanvas(canvas, text.value, { width: 1024, margin: 4 });
+      const opts = {
+        width: +el("#pixels").value,
+        margin: 4,
+        errorCorrectionLevel: el("#level").value as "L" | "M" | "Q" | "H",
+        color: { dark: el("#ink").value, light: "#ffffff" },
+      };
+      const data = payload();
+      if (
+        (kind.value === "tel" && !/^tel:\+?\d+$/.test(data)) ||
+        (kind.value === "Email" &&
+          !/^[^\s@]+@[^\s@]+$/.test(input.value.trim()))
+      ) {
+        return alertUser(
+          t(
+            "Check the phone number or email.",
+            "Vérifiez le téléphone ou le courriel.",
+            "Revisa el teléfono o el correo.",
+          ),
+        );
+      }
+      await qr.toCanvas(canvas, data, opts);
+      const vector = await qr.toString(data, { ...opts, type: "svg" });
       if (id !== revision) return;
+      svg.href = url = URL.createObjectURL(
+        new Blob([vector], { type: "image/svg+xml" }),
+      );
       download.href = canvas.toDataURL();
       download.download = "momentum-qr.png";
-      canvas.hidden = download.hidden = false;
+      canvas.hidden = download.hidden = svg.hidden = false;
+      status.textContent += t(" · QR ready", " · QR prêt", " · QR listo");
     } catch {
-      if (id === revision) error.hidden = false;
+      if (id === revision)
+        alertUser(
+          t(
+            "Shorten the message or lower correction.",
+            "Raccourcissez le message ou réduisez la correction.",
+            "Acorta el mensaje o reduce la corrección.",
+          ),
+        );
     }
+  }
+  panel.oninput = (e) => {
+    if (e.target !== kind) void render();
   };
+  render();
 }
 if (tool === 4) {
   const boxes = Array.from(
-    document.querySelectorAll<HTMLInputElement>("[type=checkbox]"),
+    document.querySelectorAll<HTMLInputElement>(".group"),
   );
   const length = el("#length"),
     out = el("#password"),
@@ -111,11 +350,22 @@ if (tool === 4) {
     "!@#$%&*+-=?_",
   ];
   function generate() {
-    const selected = chars.filter((_, i) => boxes[i].checked);
+    const phrase = el("#generation").value === "phrase";
+    el("#char-options").hidden = phrase;
+    el("#phrase-note").hidden = !phrase;
+    copy.textContent = label;
+    if (phrase) {
+      out.value = passphrase(lang);
+      return;
+    }
+    if (!boxes.some((b) => b.checked)) boxes[0].checked = true;
+
+    const selected = chars
+      .map((s) => (el("#exclude").checked ? s.replace(/[Il1O0o]/g, "") : s))
+      .filter((_, i) => boxes[i].checked);
     boxes.forEach((b) => (b.disabled = selected.length === 1 && b.checked));
     const pool = selected.join("");
     el("#size").textContent = length.value;
-    copy.textContent = label;
     // Reject biased bytes and candidates missing a requested group.
     let result = "";
     do {
@@ -137,31 +387,101 @@ if (tool === 4) {
   generate();
   el("#generate").onclick = generate;
   el(".panel").oninput = generate;
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(out.value);
-      copy.textContent = copy.dataset.success!;
-    } catch {
-      out.select();
-      copy.textContent = "Ctrl / ⌘ + C";
-    }
+  el("#show").onclick = () => {
+    out.type = out.type === "text" ? "password" : "text";
+    el("#show").setAttribute("aria-pressed", String(out.type === "text"));
   };
 }
-if (tool === 5) {
+if (tool === 5 || tool === 10) {
   const input = el("#words"),
-    counts = document.querySelectorAll("strong");
-  const segmenter = new Intl.Segmenter(document.documentElement.lang, {
-    granularity: "word",
-  });
-  const graphemes = new Intl.Segmenter();
-  input.oninput = () => {
+    copy = el("#copy"),
+    label = copy.textContent;
+  let timer = 0;
+  function compute() {
+    copy.disabled = false;
+    const text = input.value;
+    if (tool === 10) {
+      el("#result").value =
+        el("#mode").value === "upper"
+          ? text.toLocaleUpperCase(lang)
+          : el("#mode").value === "lower"
+            ? text.toLocaleLowerCase(lang)
+            : text
+                .toLocaleLowerCase(lang)
+                .replace(/(^|\s)(\p{L})/gu, (s) => s.toLocaleUpperCase(lang));
+      return;
+    }
     let words = 0,
-      characters = 0;
-    for (const part of segmenter.segment(input.value))
-      if (part.isWordLike) words++;
-    for (const _ of graphemes.segment(input.value)) characters++;
-    [words, characters, Math.ceil(words / 200)].forEach(
-      (v, i) => (counts[i].textContent = String(v)),
-    );
+      chars = 0,
+      compact = 0,
+      sentences = 0;
+    for (const s of new Intl.Segmenter(lang, { granularity: "word" }).segment(
+      text,
+    ))
+      if (s.isWordLike) words++;
+    for (const s of new Intl.Segmenter(lang).segment(text)) {
+      chars++;
+      if (s.segment.trim()) compact++;
+    }
+    for (const s of new Intl.Segmenter(lang, {
+      granularity: "sentence",
+    }).segment(text))
+      if (s.segment.trim()) sentences++;
+    const duration = (id: string) => {
+      const speed = el(id);
+      return speed.value && speed.validity.valid
+        ? Math.ceil(words / +speed.value)
+        : "—";
+    };
+    const values = [
+      words,
+      chars,
+      duration("#reading"),
+      compact,
+      sentences,
+      text.trim() ? text.trim().split(/\n(?:[ \t]*\n)+/).length : 0,
+      text ? text.split("\n").length : 0,
+      duration("#speaking"),
+    ];
+    document
+      .querySelectorAll("#metrics strong,#metrics b")
+      .forEach((e, i) => (e.textContent = String(values[i])));
+  }
+  panel.oninput = () => {
+    copy.textContent = label;
+    clearTimeout(timer);
+    if (input.value.length > 20000) {
+      copy.disabled = true;
+      timer = window.setTimeout(compute, 250);
+    } else compute();
+  };
+  el("#reset").onclick = () => {
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.focus();
+  };
+}
+if ([4, 5, 10].includes(tool)) {
+  const copy = el("#copy");
+  copy.onclick = async () => {
+    const out = el(tool === 4 ? "#password" : "#result");
+    const value =
+      tool === 5
+        ? Array.from(el("#metrics").children, (x) =>
+            (x as HTMLElement).innerText.replace("\n", " "),
+          ).join("\n")
+        : out.value;
+    try {
+      await navigator.clipboard.writeText(value);
+      copy.textContent = t("Copied", "Copié", "Copiado");
+    } catch {
+      if (out) out.select();
+      else window.getSelection()?.selectAllChildren(el("#metrics"));
+      copy.textContent = t(
+        "Copy manually",
+        "Copiez manuellement",
+        "Copia manualmente",
+      );
+    }
   };
 }
