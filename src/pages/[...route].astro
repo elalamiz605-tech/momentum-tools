@@ -65,6 +65,9 @@ const schema = {
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
+    {Astro.url.pathname === "/" && (
+      <meta name="google-site-verification" content="qgb6RhDBrGrypI5Ncag9yuMgt-tvFdGiVCCLPGjZtGE" />
+    )}
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
     <meta name="description" content={d[i]} />
