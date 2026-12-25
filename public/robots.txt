@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tools.momentum-habits.com/sitemap.xml
