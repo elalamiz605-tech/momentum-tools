@@ -485,3 +485,141 @@ if ([4, 5, 10].includes(tool)) {
     }
   };
 }
+
+if ([18, 19, 20].includes(tool)) {
+  const picker = el("#documents"),
+    order = el("#order"),
+    run = el("#process");
+  let files: File[] = [],
+    worker: Worker | undefined,
+    url = "",
+    timer: number | undefined;
+  function clearResult() {
+    worker?.terminate();
+    worker = undefined;
+    clearTimeout(timer);
+    if (url) URL.revokeObjectURL(url);
+    url = "";
+    download.hidden = true;
+    download.removeAttribute("href");
+    status.textContent = "";
+    alertUser();
+  }
+  function render() {
+    clearResult();
+    const total = files.reduce((n, f) => n + f.size, 0);
+    const invalid = files.length > 20 || total > 25000000;
+    run.disabled = invalid || files.length < (tool === 18 ? 2 : 1);
+    if (invalid)
+      alertUser(
+        t(
+          "Selection exceeds limits.",
+          "Sélection trop volumineuse.",
+          "Se superan los límites.",
+        ),
+      );
+    else if (files.length === 1 && tool === 18)
+      alertUser(
+        t(
+          "Select at least two PDFs.",
+          "Sélectionnez au moins deux PDF.",
+          "Selecciona al menos dos PDF.",
+        ),
+      );
+    order.replaceChildren();
+    files.forEach((file, k) => {
+      const li = document.createElement("li");
+      li.className = "flex items-center gap-2 min-w-0";
+      const label = document.createElement("span");
+      label.style.overflowWrap = "anywhere";
+      label.className = "flex-1";
+      label.textContent = k + 1 + ". " + file.name + " · " + bytes(file.size);
+      li.append(label);
+      if (files.length > 1)
+        for (const step of [-1, 1]) {
+          const btn = document.createElement("button");
+          btn.textContent = step < 0 ? "↑" : "↓";
+          btn.setAttribute(
+            "aria-label",
+            (step < 0
+              ? t("Move up", "Monter", "Subir")
+              : t("Move down", "Descendre", "Bajar")) +
+              " " +
+              file.name,
+          );
+          btn.disabled = !files[k + step];
+          btn.onclick = () => {
+            files.splice(k + step, 0, ...files.splice(k, 1));
+            render();
+            order.children[k + step]
+              .querySelector<HTMLButtonElement>("button:not(:disabled)")
+              ?.focus();
+          };
+          li.append(btn);
+        }
+      order.append(li);
+    });
+  }
+  picker.onchange = () => {
+    files = Array.from(picker.files ?? []);
+    render();
+  };
+  el("#clear").onclick = () => {
+    files = [];
+    picker.value = "";
+    render();
+  };
+  run.onclick = () => {
+    clearResult();
+    run.disabled = true;
+    status.textContent = t("Processing…", "Traitement…", "Procesando…");
+    const finish = (blob?: Blob) => {
+      clearResult();
+      run.disabled = false;
+      if (!blob) {
+        alertUser(
+          tool === 19
+            ? t(
+                "Check the JPG or PNG files (32 MP max).",
+                "Vérifiez les images JPG ou PNG (32 Mpx max).",
+                "Revisa las imágenes JPG o PNG (32 MP máx.).",
+              )
+            : t(
+                "Check the PDFs (unprotected, 300 pages max).",
+                "Vérifiez les PDF (sans protection, 300 pages max).",
+                "Revisa los PDF (sin protección, 300 páginas máx.).",
+              ),
+        );
+        return;
+      }
+      const size = files.reduce((n, f) => n + f.size, 0);
+      if (tool === 20 && blob.size >= size) {
+        status.textContent =
+          bytes(size) +
+          " · " +
+          t(
+            "No reduction. Keep the original.",
+            "Aucun gain. Gardez l’original.",
+            "Sin reducción. Conserva el original.",
+          );
+        return;
+      }
+      status.textContent = bytes(size) + " → " + bytes(blob.size);
+      download.href = url = URL.createObjectURL(blob);
+      download.download =
+        ["merged", "images", "compressed"][tool - 18] + ".pdf";
+      download.hidden = false;
+    };
+    try {
+      worker = new Worker(new URL("./pdf.worker.ts", import.meta.url), {
+        type: "module",
+      });
+      worker.onmessage = (e) => finish(e.data);
+      worker.onerror = () => finish();
+      timer = window.setTimeout(() => finish(), 60000);
+      worker.postMessage({ tool, files });
+    } catch {
+      finish();
+    }
+  };
+}

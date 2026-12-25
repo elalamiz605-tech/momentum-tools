@@ -1,6 +1,6 @@
 # Momentum Tools
 
-Site statique Astro, TypeScript et Tailwind pour https://tools.momentum-habits.com. Les sept outils fonctionnent dans le navigateur. Les cinq guides, les outils, l’index des guides et les pages institutionnelles existent en anglais à la racine, en français sous `/fr/` et en espagnol sous `/es/`. Le temps de parole fait partie du compteur. La page 404 est commune aux trois langues.
+Site statique Astro, TypeScript et Tailwind pour https://tools.momentum-habits.com. Les dix outils fonctionnent dans le navigateur. Les quinze guides, les outils, l’index des guides et les pages institutionnelles existent en anglais à la racine, en français sous `/fr/` et en espagnol sous `/es/`. Le temps de parole fait partie du compteur. La page 404 est commune aux trois langues.
 
 ## Développement
 

@@ -24,7 +24,7 @@ import {
   Globe,
   Zap,
   Scaling,
-  CaseSensitive,
+  CaseSensitive, FilePlus, Files, FileDown,
   ChevronDown,
   Layers,
 } from "@lucide/astro";
@@ -70,7 +70,7 @@ const icons = [
   KeyRound,
   WholeWord,
   Scaling,
-  CaseSensitive,
+  CaseSensitive, FilePlus, Files, FileDown,
 ];
 const tools = t("All tools", "Tous les outils", "Todas las herramientas");
 const schema = {
@@ -366,7 +366,7 @@ const schema = {
             <a href={path(l, 16)}>{n[16]} →</a>
           </h2>
         )}
-        {guides.map((j) => (
+        {guides.filter(j => j !== i).map((j) => (
           <a class="next" href={path(l, j)}>
             {n[j]}
             <span aria-hidden="true">↗</span>

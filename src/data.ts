@@ -1,3 +1,4 @@
+import { practical } from "./practical";
 export const languages = ["en", "fr", "es"];
 export const slugs = [
   "",
@@ -83,7 +84,7 @@ export const descriptions = [
   ],
 ];
 
-export const toolIds = [1, 2, 3, 4, 5, 9, 10];
+export const toolIds = [1, 2, 3, 4, 5, 9, 10, 18, 19, 20];
 export const guides = [11, 12, 13, 14, 15];
 export const locales = (l: number) => (en: string, fr: string, es: string) =>
   [en, fr, es][l];
@@ -169,6 +170,33 @@ const additions = [
     "Gestion de Momentum Tools, coordonnées du projet et précautions avant d’utiliser un fichier exporté.",
     "Gestión de Momentum Tools, contacto del proyecto y precauciones antes de usar un archivo exportado.",
   ],
+  [
+    "merge-pdf",
+    "Merge PDF files",
+    "Fusionner des PDF",
+    "Unir archivos PDF",
+    "Combine two or more PDFs into one document. Set the order before downloading your merged PDF directly from your browser.",
+    "Réunissez plusieurs PDF en un document. Choisissez l’ordre des fichiers avant de télécharger le PDF final depuis votre navigateur.",
+    "Combina varios PDF en un documento. Elige el orden de los archivos antes de descargar el PDF final desde tu navegador.",
+  ],
+  [
+    "images-to-pdf",
+    "Images to PDF",
+    "Images en PDF",
+    "Imágenes a PDF",
+    "Turn JPG and PNG photos into a single PDF with one image per A4 page. Reorder photos and keep their proportions.",
+    "Transformez des photos JPG et PNG en un seul PDF. Organisez les images et conservez leurs proportions sur des pages A4.",
+    "Convierte fotos JPG y PNG en un solo PDF. Ordena las imágenes y conserva sus proporciones en páginas A4.",
+  ],
+  [
+    "compress-pdf",
+    "Compress a PDF",
+    "Compresser un PDF",
+    "Comprimir un PDF",
+    "Reduce PDF overhead without lowering image quality. Compare file sizes before downloading a smaller copy.",
+    "Allégez la structure d’un PDF sans réduire la qualité des images. Comparez les tailles avant de télécharger la copie optimisée.",
+    "Optimiza la estructura de un PDF sin reducir la calidad de las imágenes. Compara los tamaños antes de descargar la copia.",
+  ],
 ];
 
 for (const [slug, ...fields] of additions) {
@@ -196,6 +224,9 @@ export const related: Record<number, number[]> = {
   13: [2, 9],
   14: [3],
   15: [4],
+  18: [19, 20],
+  19: [1, 18],
+  20: [18, 1],
 };
 
 const snippets: Record<number, string[]> = {
@@ -244,3 +275,14 @@ export const description = (i: number, l: number) =>
   snippets[i]?.[l] ?? descriptions[l][i];
 
 export const legalId = slugs.indexOf("legal");
+
+for (const [slug, tools, ...copies] of practical) {
+  const id = slugs.push("guides/" + slug) - 1;
+  guides.push(id);
+  related[id] = tools;
+  for (const tool of tools) related[tool].push(id);
+  copies.forEach(([title, summary], language) => {
+    names[language].push(title);
+    descriptions[language].push(summary);
+  });
+}

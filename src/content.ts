@@ -1,3 +1,5 @@
+import { practical } from "./practical";
+import { slugs } from "./data";
 import { legalId } from "./data";
 export function content(i: number, l: number) {
   return (pages[i] ?? []).map((row) => row[l]);
@@ -1473,3 +1475,73 @@ pages[7].push([
     "Si nos escribes, utilizamos tu dirección y tu mensaje para atender la solicitud. Los proveedores de correo procesan el intercambio. Incluye solo los datos necesarios. Puedes solicitar el acceso, la rectificación, la supresión o la limitación del tratamiento de tus datos y, cuando corresponda, ejercer los derechos de oposición o portabilidad. También puedes presentar una reclamación ante la Agencia Española de Protección de Datos (AEPD).",
   ],
 ]);
+
+pages[18] = [
+  [
+    [
+      "Check the order",
+      "For an application, put the cover letter first, then your résumé and certificates. The arrows move whole files. Each page keeps its size and orientation.",
+    ],
+    [
+      "Vérifier l’ordre",
+      "Pour une candidature, placez la lettre en premier, puis le CV et les certificats. Les flèches déplacent des fichiers entiers. Chaque page garde son format et son orientation.",
+    ],
+    [
+      "Revisar el orden",
+      "Para una candidatura, coloca primero la carta, luego el currículum y los certificados. Las flechas mueven archivos completos. Cada página mantiene su tamaño y orientación.",
+    ],
+  ],
+];
+pages[19] = [
+  [
+    [
+      "Prepare a readable scan",
+      "Crop the table around a receipt before selecting it. Each photo fits a portrait or landscape A4 sheet with white margins. Transparent areas become white. Photos are encoded as JPEG at up to 2400 pixels on the longest side. Check small print at full size.",
+    ],
+    [
+      "Préparer un scan lisible",
+      "Recadrez chaque reçu avant de le sélectionner. Chaque photo occupe une feuille A4 en portrait ou paysage avec des marges blanches. Les zones transparentes deviennent blanches. Les photos sont converties en JPEG avec un maximum de 2 400 pixels sur le grand côté. Vérifiez les petits caractères à taille réelle.",
+    ],
+    [
+      "Preparar un escaneo legible",
+      "Recorta cada recibo antes de seleccionarlo. Cada foto ocupa una hoja A4 vertical u horizontal con márgenes blancos. Las zonas transparentes pasan a blanco. Las fotos se convierten a JPEG con un máximo de 2400 píxeles en el lado mayor. Comprueba la letra pequeña a tamaño real.",
+    ],
+  ],
+];
+pages[20] = [
+  [
+    [
+      "When will it help?",
+      "The tool groups PDF objects into compressed streams. A long report with many small objects can shrink. A scan made of compressed photos may stay the same size. In that case, compress the original photos and rebuild the PDF.",
+    ],
+    [
+      "Quels fichiers en profitent ?",
+      "L’outil regroupe les objets du PDF dans des flux compressés. Un rapport contenant beaucoup de petits objets peut s’alléger. Pour un scan composé de photos déjà compressées, le gain peut être nul. Essayez alors de compresser les photos originales avant de recréer le PDF.",
+    ],
+    [
+      "¿Cuándo resulta útil?",
+      "La herramienta agrupa objetos del PDF en flujos comprimidos. Un informe con muchos objetos pequeños puede ocupar menos. Un escaneo con fotos ya comprimidas puede quedar igual. En ese caso, comprime las fotos originales y vuelve a crear el PDF.",
+    ],
+  ],
+];
+for (const id of [18, 20])
+  pages[id].push([
+    [
+      "Keep the original",
+      "Use ordinary, unsigned PDFs only, up to 300 pages in total. Protected files are unsupported. Rewriting can invalidate signatures and affect forms or bookmarks. Check the copy before sharing.",
+    ],
+    [
+      "Conserver l’original",
+      "Utilisez des PDF simples, sans signature ni protection, dans la limite de 300 pages au total. La réécriture peut invalider les signatures et affecter les formulaires ou les signets. Vérifiez la copie avant tout envoi.",
+    ],
+    [
+      "Conservar el original",
+      "Usa archivos PDF sencillos, sin firma ni protección, con un máximo de 300 páginas en total. La reescritura puede invalidar firmas y afectar a formularios o marcadores. Revisa la copia antes de enviarla.",
+    ],
+  ]);
+for (const [slug, , ...copies] of practical) {
+  pages[slugs.indexOf("guides/" + slug)] = [
+    copies.map(([, , heading, steps]) => [heading, steps]),
+    copies.map(([, , , , check, tip]) => [check, tip]),
+  ];
+}
