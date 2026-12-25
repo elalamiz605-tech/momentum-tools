@@ -345,3 +345,165 @@ footer.wrap {
     transition: none !important;
   }
 }
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -10rem;
+  background: #231843;
+  padding: 1rem;
+  z-index: 10;
+}
+.skip:focus {
+  top: 1rem;
+}
+article,
+.card,
+.panel,
+footer {
+  overflow-wrap: anywhere;
+}
+article h1 {
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  line-height: 1.12;
+  margin: 24px 0;
+}
+.crumb,
+.copy a,
+.library a {
+  color: #c6a9ff;
+}
+.crumb {
+  font-size: 0.92rem;
+}
+.copy h2,
+.library h2 {
+  margin: 2rem 0 0.65rem;
+  line-height: 1.25;
+}
+.copy p {
+  line-height: 1.8;
+  white-space: pre-line;
+}
+.copy details {
+  margin: 0.8rem 0;
+}
+.copy summary {
+  padding: 1rem;
+}
+.copy details p {
+  padding: 1rem;
+}
+.library {
+  max-width: 740px;
+  margin: 3rem auto;
+}
+.next {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.fields,
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 1rem;
+}
+.comparison img,
+canvas {
+  max-width: 100%;
+  object-fit: contain;
+  max-height: 300px;
+}
+canvas {
+  height: auto;
+}
+.fields b {
+  display: block;
+  color: var(--purple);
+  font-size: 1.5rem;
+}
+.drop {
+  border: 1px dashed #b49bff;
+  border-radius: 16px;
+  padding: 1rem;
+  cursor: pointer;
+}
+.panel :is(input, textarea, select) {
+  border-color: #837a9e;
+  min-width: 0;
+}
+.panel input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+}
+.panel button,
+.panel a {
+  min-height: 44px;
+}
+.panel button[aria-pressed="true"] {
+  background: #5732a0;
+}
+.panel [hidden] {
+  display: none;
+}
+.panel input[type="range"] {
+  padding: 6px;
+  min-height: 38px;
+}
+.card p,
+.panel small {
+  color: #c3bdd5;
+}
+.btn:hover {
+  background: #6228cd;
+}
+@media (max-width: 480px) {
+  .hero h1,
+  html:not([lang="en"]) .hero h1 {
+    font-size: clamp(2rem, 9vw, 2.7rem);
+  }
+  .wrap {
+    width: 91%;
+  }
+  .card {
+    padding: 18px;
+  }
+  article {
+    margin: 36px auto;
+  }
+  .brand {
+    gap: 5px;
+  }
+}
+.shortcuts {
+  padding: 0 0 14px;
+  font-size: 0.95rem;
+  color: #cbb6ff;
+}
+.shortcuts a {
+  display: inline-block;
+  padding: 6px 12px 6px 0;
+}
+.ad-preview {
+  min-height: 280px;
+  display: grid;
+  place-items: center;
+  color: #bbb3d1;
+  border: 1px dashed #807298;
+  margin: 48px auto;
+}
+.panel button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.panel .btn {
+  color: #fff;
+}
+@media (forced-colors: active) {
+  em {
+    color: CanvasText;
+  }
+}

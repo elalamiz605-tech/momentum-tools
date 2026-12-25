@@ -1,5 +1,19 @@
 ---
-import { languages, slugs, path, names, descriptions } from "../data";
+import Panel from "../Panel.astro";
+import { content } from "../content";
+import {
+  description,
+  legalId,
+  toolIds,
+  guides,
+  related,
+  benefits,
+  languages,
+  slugs,
+  path,
+  names,
+  descriptions,
+} from "../data";
 import {
   ImageDown,
   ArrowLeftRight,
@@ -9,7 +23,8 @@ import {
   ArrowUpRight,
   Globe,
   Zap,
-  ShieldCheck,
+  Scaling,
+  CaseSensitive,
   ChevronDown,
   Layers,
 } from "@lucide/astro";
@@ -27,31 +42,56 @@ const t = (...s: string[]) => s[l];
 const n = names[l],
   d = descriptions[l],
   lang = languages[l];
-const title = n[i] + " | Momentum Tools",
-  url = new URL(path(l, i), Astro.site);
-const icons = [ImageDown, ArrowLeftRight, QrCode, KeyRound, WholeWord];
-const tools = t("All tools", "Tous les outils", "Todas las herramientas");
-const local = t(
-  "Processed on your device",
-  "Traitement sur votre appareil",
-  "Procesamiento en tu dispositivo",
+const isTool = toolIds.includes(i),
+  guide = guides.includes(i);
+const publisher = import.meta.env.PUBLIC_PUBLISHER;
+const address = import.meta.env.PUBLIC_BUSINESS_ADDRESS;
+const taxId = import.meta.env.PUBLIC_BUSINESS_NIF;
+const partnership = t(
+  "Partnership proposal",
+  "Proposition de partenariat",
+  "Propuesta de colaboración",
 );
+const contact = import.meta.env.PUBLIC_CONTACT_EMAIL || "alaouijuan@gmail.com";
+const blocks = content(i, l);
+const parent = guide ? 16 : 0;
+const share = new URL("/share-" + lang + ".png", Astro.site);
+const title =
+    (i === 8
+      ? t("Contact support", "Contacter l’équipe", "Contactar con el equipo")
+      : n[i]) +
+    (isTool ? " · " + benefits[l] : "") +
+    " | Momentum Tools",
+  url = new URL(path(l, i), Astro.site);
+const icons = [
+  ImageDown,
+  ArrowLeftRight,
+  QrCode,
+  KeyRound,
+  WholeWord,
+  Scaling,
+  CaseSensitive,
+];
+const tools = t("All tools", "Tous les outils", "Todas las herramientas");
 const schema = {
   "@context": "https://schema.org",
   "@type": !i
     ? "WebSite"
-    : i <= 5
-      ? "WebApplication"
-      : i === 6
-        ? "AboutPage"
-        : i === 8
-          ? "ContactPage"
-          : "WebPage",
+    : guide
+      ? "Article"
+      : isTool
+        ? "WebApplication"
+        : i === 6
+          ? "AboutPage"
+          : i === 8
+            ? "ContactPage"
+            : "WebPage",
   name: i ? n[i] : "Momentum Tools",
-  description: d[i],
+  description: description(i, l),
   url,
   inLanguage: lang,
-  ...(i && i <= 5
+  ...(guide ? { headline: n[i], image: share } : {}),
+  ...(isTool
     ? {
         applicationCategory: "UtilitiesApplication",
         operatingSystem: "Any",
@@ -66,11 +106,14 @@ const schema = {
   <head>
     <meta charset="utf-8" />
     {Astro.url.pathname === "/" && (
-      <meta name="google-site-verification" content="qgb6RhDBrGrypI5Ncag9yuMgt-tvFdGiVCCLPGjZtGE" />
+      <meta
+        name="google-site-verification"
+        content="qgb6RhDBrGrypI5Ncag9yuMgt-tvFdGiVCCLPGjZtGE"
+      />
     )}
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
-    <meta name="description" content={d[i]} />
+    <meta name="description" content={description(i, l)} />
     <link rel="canonical" href={url} />
     <link rel="icon" href="/mark.svg" />
     {[...languages, "x-default"].map((a, j) => (
@@ -81,9 +124,30 @@ const schema = {
       />
     ))}
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={d[i]} />
+    <meta property="og:description" content={description(i, l)} />
     <meta property="og:url" content={url} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={guide ? "article" : "website"} />
+    <meta property="og:image" content={share} />
+    <meta property="og:image:alt" content={n[0]} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={share} />
+    <link rel="apple-touch-icon" href="/touch.png" />
+    {i > 0 && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: (guide ? [0, 16, i] : [0, i]).map((j, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: n[j],
+            item: new URL(path(l, j), Astro.site),
+          })),
+        })}
+      />
+    )}
     <script
       is:inline
       type="application/ld+json"
@@ -91,6 +155,9 @@ const schema = {
     ></script>
   </head>
   <body>
+    <a class="skip" href="#main">
+      {t("Skip to content", "Aller au contenu", "Ir al contenido")}
+    </a>
     <header>
       <nav class="wrap flex items-center justify-between">
         <a class="brand flex items-center gap-2" href={path(l, 0)}>
@@ -101,11 +168,16 @@ const schema = {
           <a class="hidden sm:block" href={path(l, 0) + "#tools"}>
             {tools}
           </a>
-          <a class="hidden sm:block" href={path(l, 6)}>
-            {n[6]}
+          <a class="hidden sm:block" href={path(l, 16)}>
+            {n[16]}
           </a>
           <details>
-            <summary class="flex items-center gap-2">
+            <summary
+              aria-label={
+                lang.toUpperCase() + " · " + t("Language", "Langue", "Idioma")
+              }
+              class="flex items-center gap-2"
+            >
               <Globe size={16} />
               {lang.toUpperCase()}
               <ChevronDown size={14} />
@@ -120,8 +192,12 @@ const schema = {
           </details>
         </div>
       </nav>
+      <div class="wrap shortcuts sm:hidden">
+        <a href={path(l, 0) + "#tools"}>{tools}</a>
+        <a href={path(l, 16)}>{n[16]}</a>
+      </div>
     </header>
-    <main class="wrap">
+    <main id="main" class="wrap">
       {!i ? (
         <section class="hero">
           <div class="badge">
@@ -155,187 +231,97 @@ const schema = {
         </section>
       ) : (
         <article>
-          <a href={path(l, 0) + "#tools"}>← {tools}</a>
+          <div class="crumb">
+            <a href={path(l, 0)}>{n[0]}</a>
+            {guide && (
+              <>
+                {" "}
+                / <a href={path(l, parent)}>{n[parent]}</a>
+              </>
+            )}{" "}
+            / {n[i]}
+          </div>
           <h1>{n[i]}</h1>
-          <p>{d[i]}</p>
-          {i <= 5 && (
-            <section class="panel grid gap-5" data-tool={i}>
-              {i < 3 && (
-                <>
-                  <label>
-                    {t("Choose image", "Choisir une image", "Elegir imagen")} ·
-                    JPG / PNG / WebP (25 MB)
-                    <input
-                      id="file"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                    />
-                  </label>
-                  {i === 2 ? (
-                    <label>
-                      {t("Format", "Format", "Formato")}
-                      <select id="format">
-                        <option value="jpeg">JPG</option>
-                        <option value="png">PNG</option>
-                        <option value="webp">WebP</option>
-                      </select>
-                    </label>
-                  ) : (
-                    <label>
-                      {t("Quality", "Qualité", "Calidad")}{" "}
-                      <output id="percent">75%</output>
-                      <input
-                        type="range"
-                        min="1"
-                        max="100"
-                        value="75"
-                        id="quality"
-                      />
-                    </label>
+          <p>{description(i, l)}</p>
+          {isTool && <Panel i={i} l={l} />}
+          <div class="copy">
+            {i === 8 && (
+              <section>
+                <h2>
+                  {t("Partnership enquiries", "Partenariats", "Colaboraciones")}
+                </h2>
+                <p>
+                  {t(
+                    "Have a project for our audience? Describe your organization, who would benefit and the format you have in mind. Please leave out private customer data.",
+                    "Vous avez un projet pour nos utilisateurs ? Présentez votre activité, le public concerné et le format envisagé. Ne joignez aucune donnée privée de vos clients.",
+                    "¿Tienes un proyecto para nuestros usuarios? Describe tu actividad, a quién beneficiaría y el formato que propones. No incluyas datos privados de clientes.",
                   )}
-                  <img
-                    id="preview"
-                    alt={t("Result", "Résultat", "Resultado")}
-                    hidden
-                  />
-                </>
-              )}
-              {i === 3 && (
-                <>
-                  <label>
-                    {t("Text or URL", "Texte ou URL", "Texto o URL")}
-                    <textarea
-                      id="qr"
-                      maxlength="1500"
-                      placeholder="https://"
-                    ></textarea>
-                  </label>
-                  <canvas hidden></canvas>
-                </>
-              )}
-              {i <= 3 && (
-                <>
-                  <output id="status" aria-live="polite"></output>
-                  <a hidden class="btn" id="download" download>
-                    {t("Download", "Télécharger", "Descargar")}
+                </p>
+                <a
+                  class="next"
+                  href={
+                    "mailto:" +
+                    contact +
+                    "?subject=" +
+                    encodeURIComponent("Momentum Tools — " + partnership)
+                  }
+                >
+                  {partnership} →
+                </a>
+              </section>
+            )}
+            {blocks.map(([heading, body]) =>
+              isTool && heading.endsWith("?") ? (
+                <details>
+                  <summary>{heading}</summary>
+                  <p>{body}</p>
+                </details>
+              ) : (
+                <section>
+                  <h2>{heading}</h2>
+                  <p>{body}</p>
+                </section>
+              ),
+            )}
+            {related[i] && (
+              <>
+                <h2>
+                  {t("Next steps", "Pour aller plus loin", "Para continuar")}
+                </h2>
+                {related[i].map((j) => (
+                  <a class="next" href={path(l, j)}>
+                    {n[j]} →
                   </a>
-                </>
-              )}
-              {i === 4 && (
-                <>
-                  <input readonly aria-label={n[i]} id="password" />
-                  <label>
-                    {t("Length", "Longueur", "Longitud")}{" "}
-                    <output id="size">20</output>
-                    <input
-                      id="length"
-                      type="range"
-                      min="12"
-                      max="128"
-                      value="20"
-                    />
-                  </label>
-                  <div class="flex flex-wrap gap-6">
-                    {["A–Z", "a–z", "0–9", "!@#$"].map((s) => (
-                      <label>
-                        <input type="checkbox" checked /> {s}
-                      </label>
-                    ))}
-                  </div>
-                  <button class="btn" id="generate">
-                    {t("Generate", "Générer", "Generar")}
-                  </button>
-                  <button
-                    id="copy"
-                    data-success={t("Copied", "Copié", "Copiado")}
-                  >
-                    {t("Copy", "Copier", "Copiar")}
-                  </button>
-                </>
-              )}
-              {i === 5 && (
-                <>
-                  <label>
-                    {t("Your text", "Votre texte", "Tu texto")}
-                    <textarea id="words" rows="7"></textarea>
-                  </label>
-                  <div
-                    class="flex flex-wrap justify-between gap-5"
-                    aria-live="polite"
-                  >
-                    {[
-                      t("Words", "Mots", "Palabras"),
-                      t("Characters", "Caractères", "Caracteres"),
-                      t("Reading (min)", "Lecture (min)", "Lectura (min)"),
-                    ].map((a) => (
-                      <div>
-                        <strong>0</strong>
-                        {a}
-                      </div>
-                    ))}
-                  </div>
-                </>
-              )}
-              <p role="alert" hidden>
-                {t(
-                  "Cannot process this input. Check the format and size or try another browser.",
-                  "Traitement impossible. Vérifiez le format et la taille ou changez de navigateur.",
-                  "No se pudo procesar. Comprueba el formato y tamaño o prueba otro navegador.",
-                )}
+                ))}
+              </>
+            )}
+            {[6, 7, 8, legalId].includes(i) && publisher && (
+              <p>
+                {t("Publisher", "Éditeur", "Editor")} · {publisher}
               </p>
-              <small class="flex items-center gap-2">
-                <ShieldCheck size={17} />
-                {local}
-              </small>
-            </section>
-          )}
-          <p>
-            {
-              [
-                "",
-                t(
-                  "Choose an image and adjust quality to compare sizes before downloading. PNG becomes WebP to preserve transparency. The result can be larger.",
-                  "Choisissez une image et ajustez la qualité pour comparer les tailles avant téléchargement. Les PNG deviennent des WebP pour conserver la transparence. Le résultat peut être plus lourd.",
-                  "Elige una imagen y ajusta la calidad para comparar tamaños. PNG pasa a WebP para conservar la transparencia. El resultado puede pesar más.",
-                ),
-                t(
-                  "Select an output format and download the result. JPEG uses a white background. Animated images export as a single frame.",
-                  "Choisissez le format puis téléchargez le résultat. Le JPEG utilise un fond blanc. Une seule image est exportée pour les animations.",
-                  "Elige el formato y descarga el resultado. JPEG usa fondo blanco. Las animaciones se exportan como una sola imagen.",
-                ),
-                t(
-                  "Enter text or a complete link. Download the PNG and scan it before printing. Long messages may exceed QR capacity.",
-                  "Saisissez un texte ou un lien complet. Téléchargez le PNG et scannez-le avant impression. Les longs messages peuvent dépasser la capacité du QR code.",
-                  "Introduce texto o un enlace completo. Descarga el PNG y escanéalo antes de imprimir. Los mensajes largos pueden superar la capacidad del código.",
-                ),
-                t(
-                  "Choose length and character groups. Each selected group appears at least once. Save each unique password in a password manager.",
-                  "Choisissez la longueur et les groupes de caractères. Chaque groupe sélectionné apparaît au moins une fois. Enregistrez chaque mot de passe unique dans un gestionnaire.",
-                  "Elige la longitud y los grupos de caracteres. Cada grupo elegido aparece al menos una vez. Guarda cada contraseña única en un gestor.",
-                ),
-                t(
-                  "Paste text to count characters including spaces. Reading time assumes 200 words per minute.",
-                  "Collez du texte pour compter les caractères, espaces compris. La lecture est estimée à 200 mots par minute.",
-                  "Pega texto para contar caracteres con espacios. La lectura se estima en 200 palabras por minuto.",
-                ),
-                t(
-                  "Momentum Tools brings five free tools together in English, French and Spanish. Choose a tool below and start without an account.",
-                  "Momentum Tools réunit cinq outils gratuits en anglais, français et espagnol. Choisissez un outil ci-dessous pour commencer sans compte.",
-                  "Momentum Tools reúne cinco herramientas gratuitas en inglés, francés y español. Elige una herramienta para empezar sin cuenta.",
-                ),
-                t(
-                  "These tools process inputs locally. The site does not upload your files or text or set advertising cookies. Hosting providers may process connection data such as IP addresses. Downloads and clipboard contents remain under your control.",
-                  "Ces outils traitent vos données localement. Le site ne transmet ni fichiers ni textes et ne dépose aucun cookie publicitaire. L’hébergeur peut traiter des données de connexion comme votre adresse IP. Vous contrôlez les téléchargements et le presse-papiers.",
-                  "Las herramientas procesan los datos localmente. El sitio no envía archivos ni textos ni instala cookies publicitarias. El alojamiento puede procesar datos de conexión como tu IP. Tú controlas las descargas y el portapapeles.",
-                ),
-                t(
-                  "GitHub issues are public and posting requires a GitHub account. Never include personal data or passwords.",
-                  "Les tickets GitHub sont publics et nécessitent un compte GitHub pour publier. Ne partagez aucune donnée personnelle ni mot de passe.",
-                  "Los informes en GitHub son públicos y requieren una cuenta para publicar. No compartas datos personales ni contraseñas.",
-                ),
-              ][i]
-            }
-          </p>
+            )}
+            {i === legalId && publisher && address && (
+              <p>
+                {t(
+                  "Business address",
+                  "Adresse professionnelle",
+                  "Domicilio profesional",
+                )}{" "}
+                · {address}
+              </p>
+            )}
+            {i === legalId && publisher && taxId && <p>NIF · {taxId}</p>}
+            {[6, 7, 8, legalId].includes(i) && contact && (
+              <p>
+                {t(
+                  "Contact by email",
+                  "Contact par courriel",
+                  "Contacto por correo electrónico",
+                )}{" "}
+                · <a href={"mailto:" + contact}>{contact}</a>
+              </p>
+            )}
+          </div>
           {i === 8 && (
             <a href="https://github.com/elalamiz605-tech/momentum-tools/issues">
               GitHub Issues ↗
@@ -343,29 +329,64 @@ const schema = {
           )}
         </article>
       )}
-      {i > 0 && i <= 5 && <aside hidden data-ad-slot="after-tool"></aside>}
-      <h2 id="tools" class="flex items-center gap-3">
-        <Layers color="#a780ff" />
-        {tools} <small>5</small>
-      </h2>
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {icons.map((Icon, k) => (
-          <a class="card" href={path(l, k + 1)}>
-            <div class="flex justify-between">
-              <span>
-                <Icon size={25} />
-              </span>
-              <ArrowUpRight size={21} />
-            </div>
-            <h3>{n[k + 1]}</h3>
-            <p>{d[k + 1]}</p>
+      {isTool && i !== 4 && import.meta.env.PUBLIC_AD_LAYOUT === "true" && (
+        <aside class="ad-preview" data-ad-slot="after-tool">
+          {t(
+            "Reserved advertising space",
+            "Espace publicitaire réservé",
+            "Espacio publicitario reservado",
+          )}
+        </aside>
+      )}
+      {i !== 16 && (
+        <h2 id="tools" class="flex items-center gap-3">
+          <Layers color="#a780ff" />
+          {tools} <small>{toolIds.length}</small>
+        </h2>
+      )}
+      {i !== 16 && (
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {icons.map((Icon, k) => (
+            <a class="card" href={path(l, toolIds[k])}>
+              <div class="flex justify-between">
+                <span>
+                  <Icon size={25} />
+                </span>
+                <ArrowUpRight size={21} />
+              </div>
+              <h3>{n[toolIds[k]]}</h3>
+              <p>{d[toolIds[k]]}</p>
+            </a>
+          ))}
+        </div>
+      )}
+      <section class="library">
+        {i !== 16 && (
+          <h2>
+            <a href={path(l, 16)}>{n[16]} →</a>
+          </h2>
+        )}
+        {guides.map((j) => (
+          <a class="next" href={path(l, j)}>
+            {n[j]}
+            <span aria-hidden="true">↗</span>
           </a>
         ))}
-      </div>
+      </section>
+      {!i && (
+        <article class="copy">
+          {blocks.map(([heading, body]) => (
+            <section>
+              <h2>{heading}</h2>
+              <p>{body}</p>
+            </section>
+          ))}
+        </article>
+      )}
     </main>
     <footer class="wrap flex flex-wrap gap-6">
       <span class="mr-auto">Momentum Tools</span>
-      {[6, 7, 8].map((j) => (
+      {[16, 6, 7, legalId, 8].map((j) => (
         <a href={path(l, j)}>{n[j]}</a>
       ))}
     </footer>

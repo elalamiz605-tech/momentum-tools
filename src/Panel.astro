@@ -1,0 +1,343 @@
+---
+import { locales, names } from "./data";
+import { ShieldCheck } from "@lucide/astro";
+const { l, i } = Astro.props;
+const t = locales(l);
+const image = [1, 2, 9].includes(i);
+const quality = t("Quality", "Qualité", "Calidad");
+const result = t("Result", "Résultat", "Resultado");
+const copy = t("Copy", "Copier", "Copiar");
+const reset = t("Reset", "Réinitialiser", "Restablecer");
+const speed = t("words/min", "mots/min", "palabras/min");
+---
+
+<noscript>
+  {t(
+    "Enable JavaScript for local processing.",
+    "Activez JavaScript pour le traitement local.",
+    "Activa JavaScript para el procesamiento local.",
+  )}
+</noscript>
+<section class="panel grid gap-5" data-tool={i} aria-label={names[l][i]}>
+  {image && (
+    <>
+      <label class="drop">
+        {t(
+          "Choose or drop an image",
+          "Choisissez ou déposez une image",
+          "Elige o arrastra una imagen",
+        )}{" "}
+        · JPG / PNG / WebP · {t("25 MB", "25 Mo", "25 MB")} · 32 MP
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp" />
+      </label>
+      {i === 9 && (
+        <label>
+          {t("Width (px)", "Largeur (px)", "Ancho (px)")}
+          <input
+            type="number"
+            min="1"
+            max="32767"
+            id="width"
+            value="1200"
+            required
+          />
+        </label>
+      )}
+      {i === 1 ? (
+        <label>
+          {t(
+            "Maximum size (kB), optional",
+            "Taille maximale (Ko), facultative",
+            "Tamaño máximo (kB), opcional",
+          )}
+          <input
+            type="number"
+            min="1"
+            step="1"
+            max="25000"
+            list="limits"
+            id="target"
+          />
+          <datalist id="limits">
+            {[100, 200, 500, 1000].map((v) => (
+              <option value={v} />
+            ))}
+          </datalist>
+        </label>
+      ) : (
+        <label>
+          {t("Output format", "Format de sortie", "Formato de salida")}
+          <select id="format">
+            <option value="jpeg">JPG</option>
+            <option value="png">PNG</option>
+            <option value="webp">WebP</option>
+          </select>
+        </label>
+      )}
+      <div id="quality-box">
+        <label for="quality">{quality}</label> ·{" "}
+        <output for="quality" id="percent"></output>
+        <input
+          id="quality"
+          type="range"
+          min="1"
+          max="100"
+          value={i === 1 ? 75 : 94}
+        />
+      </div>
+      <div class="comparison">
+        <img
+          hidden
+          id="original"
+          alt={t("Original image", "Image originale", "Imagen original")}
+        />
+        <img
+          hidden
+          id="preview"
+          alt={t(
+            "Export preview",
+            "Aperçu du fichier exporté",
+            "Vista previa del resultado",
+          )}
+        />
+      </div>
+      <button id="reset">{reset}</button>
+    </>
+  )}
+  {i === 3 && (
+    <>
+      <label>
+        {t("Content", "Contenu", "Contenido")}
+        <select id="kind">
+          <option value="text">
+            {t("Text or URL", "Texte ou URL", "Texto o URL")}
+          </option>
+          <option>Wi-Fi</option>
+          <option value="Email">
+            {t("Email", "Courriel", "Correo electrónico")}
+          </option>
+          <option value="tel">{t("Phone", "Téléphone", "Teléfono")}</option>
+          <option>vCard</option>
+        </select>
+      </label>
+      <label>
+        <span id="prompt">
+          {t("Text or URL", "Texte ou URL", "Texto o URL")}
+        </span>
+        <textarea
+          spellcheck="false"
+          rows="3"
+          maxlength="1500"
+          id="qr"
+        ></textarea>
+      </label>
+      <label hidden id="extra-box">
+        <span id="extra-label"></span>
+        <input
+          id="extra"
+          spellcheck="false"
+          maxlength="250"
+          autocomplete="off"
+        />
+      </label>
+      <div class="fields">
+        <label>
+          PNG (px)
+          <select id="pixels">
+            {[512, 1024, 2048].map((v) => (
+              <option selected={v === 1024}>{v}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t(
+            "Error correction",
+            "Correction d’erreur",
+            "Corrección de errores",
+          )}
+          <select id="level">
+            {["L", "M", "Q", "H"].map((v) => (
+              <option selected={v === "M"}>{v}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("Ink", "Encre", "Tinta")}
+          <select id="ink">
+            <option value="#000000">{t("Black", "Noir", "Negro")}</option>
+            <option value="#391073">{t("Purple", "Violet", "Violeta")}</option>
+            <option value="#082e50">
+              {t("Navy", "Marine", "Azul marino")}
+            </option>
+          </select>
+        </label>
+      </div>
+      <canvas
+        hidden
+        role="img"
+        aria-label={t(
+          "Generated QR code",
+          "QR code généré",
+          "Código QR generado",
+        )}
+      ></canvas>
+      <a id="svg" hidden download="momentum-qr.svg" class="btn">
+        {t("Download SVG", "Télécharger le SVG", "Descargar SVG")}
+      </a>
+    </>
+  )}
+  {(image || i === 3) && (
+    <>
+      <output id="status" aria-live="polite"></output>
+      <a hidden class="btn" id="download" download>
+        {t("Download", "Télécharger", "Descargar")} {i === 3 ? "PNG" : ""}
+      </a>
+    </>
+  )}
+  {i === 4 && (
+    <>
+      <input
+        readonly
+        type="password"
+        aria-label={names[l][i]}
+        id="password"
+        autocomplete="off"
+      />
+      <button id="show" aria-pressed="false">
+        {t("Show password", "Afficher le mot de passe", "Mostrar contraseña")}
+      </button>
+      <label>
+        {t("Generation mode", "Mode de génération", "Modo de generación")}
+        <select id="generation">
+          <option value="chars">
+            {t("Characters", "Caractères", "Caracteres")}
+          </option>
+          <option value="phrase">
+            {t(
+              "Passphrase · 18 words",
+              "Phrase de passe · 18 mots",
+              "Frase de contraseña · 18 palabras",
+            )}
+          </option>
+        </select>
+      </label>
+      <p hidden id="phrase-note">
+        {t(
+          "Check that the site accepts long passwords with hyphens. Keep all 18 words.",
+          "Vérifiez que le site accepte les mots de passe longs avec traits d’union. Gardez les 18 mots.",
+          "Comprueba que el sitio permite contraseñas largas con guiones. Conserva las 18 palabras.",
+        )}
+      </p>
+      <div id="char-options" class="grid gap-5">
+        <div>
+          <label for="length">{t("Length", "Longueur", "Longitud")}</label> ·{" "}
+          <output for="length" id="size">
+            20
+          </output>
+          <input id="length" type="range" min="12" max="128" value="20" />
+        </div>
+        <div class="flex flex-wrap gap-6">
+          {["A–Z", "a–z", "0–9", "!@#$"].map((s) => (
+            <label>
+              <input class="group" type="checkbox" checked /> {s}
+            </label>
+          ))}
+        </div>
+        <label>
+          <input type="checkbox" id="exclude" />{" "}
+          {t("Exclude", "Exclure", "Excluir")} I l 1 O 0 o
+        </label>
+      </div>
+      <button class="btn" id="generate">
+        {t("Generate", "Générer", "Generar")}
+      </button>
+    </>
+  )}
+  {(i === 5 || i === 10) && (
+    <>
+      <label>
+        {t("Your text", "Votre texte", "Tu texto")}
+        <textarea id="words" rows="6" spellcheck="false"></textarea>
+      </label>
+      {i === 10 ? (
+        <>
+          <label>
+            {t("Case", "Casse", "Mayúsculas y minúsculas")}
+            <select id="mode">
+              <option value="upper">ABC</option>
+              <option value="lower">abc</option>
+              <option value="title">Abc Def</option>
+            </select>
+          </label>
+          <label>
+            {result}
+            <textarea
+              spellcheck="false"
+              id="result"
+              rows="4"
+              readonly
+            ></textarea>
+          </label>
+        </>
+      ) : (
+        <>
+          <div class="fields">
+            <label>
+              {t("Reading", "Lecture", "Lectura")} ({speed})
+              <input
+                type="number"
+                id="reading"
+                min="1"
+                max="2000"
+                value="200"
+              />
+            </label>
+            <label>
+              {t("Speaking", "Parole", "Discurso")} ({speed})
+              <input
+                type="number"
+                id="speaking"
+                min="1"
+                max="2000"
+                value="130"
+              />
+            </label>
+          </div>
+          <div class="fields" aria-live="polite" id="metrics">
+            {[
+              t("Words", "Mots", "Palabras"),
+              t("Characters", "Caractères", "Caracteres"),
+              t("Reading (min)", "Lecture (min)", "Lectura (min)"),
+              t("Without spaces", "Sans espaces", "Sin espacios"),
+              t("Sentences", "Phrases", "Oraciones"),
+              t("Paragraphs", "Paragraphes", "Párrafos"),
+              t("Lines", "Lignes", "Líneas"),
+              t("Speaking (min)", "Parole (min)", "Discurso (min)"),
+            ].map((s, k) => (
+              <div>
+                {k < 3 ? <strong>0</strong> : <b>0</b>}
+                {s}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+      <button id="reset">{reset}</button>
+    </>
+  )}
+  {[4, 5, 10].includes(i) && (
+    <button id="copy" aria-live="polite">
+      {copy}{" "}
+      {i === 5 ? t("statistics", "les statistiques", "estadísticas") : ""}
+    </button>
+  )}
+  <p role="alert" hidden></p>
+  <small class="flex items-center gap-2">
+    <ShieldCheck size={17} />
+    {t(
+      "Processed on your device",
+      "Traitement sur votre appareil",
+      "Procesamiento en tu dispositivo",
+    )}
+  </small>
+</section>

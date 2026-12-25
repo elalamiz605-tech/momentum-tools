@@ -1,40 +1,62 @@
 # Momentum Tools
 
-Suite statique Astro, TypeScript et Tailwind CSS pour https://tools.momentum-habits.com. Anglais à la racine, français sous `/fr/`, espagnol sous `/es/`.
+Site statique Astro, TypeScript et Tailwind pour https://tools.momentum-habits.com. Les sept outils fonctionnent dans le navigateur. Les cinq guides, les outils, l’index des guides et les pages institutionnelles existent en anglais à la racine, en français sous `/fr/` et en espagnol sous `/es/`. Le temps de parole fait partie du compteur. La page 404 est commune aux trois langues.
 
 ## Développement
 
-Node.js 24 et npm, depuis la racine du dépôt.
+Depuis la racine du dépôt, utiliser Node.js 24 et npm. Sur une machine dont le dossier personnel est en lecture seule, exporter au préalable `npm_config_cache=/tmp/momentum-npm` et `ASTRO_TELEMETRY_DISABLED=1`.
 
 ```sh
 npm ci
-npm run dev
+npm run dev -- dev --host 127.0.0.1 --port 4321
 ```
 
-Aucune clé, base de données ou API externe requise. Utiliser un navigateur récent avec Canvas, Web Crypto et Intl.Segmenter. La copie nécessite HTTPS ou localhost.
+Le script dev invoque Astro. Le sous-ordre dev est nécessaire avec cette version. Pour arrêter le processus lancé en arrière-plan, utiliser `npm run dev -- dev stop`. Aucune clé, API distante ou base de données requise. Utiliser un navigateur récent avec Canvas, Web Crypto et Intl.Segmenter. La copie nécessite HTTPS ou localhost et dépend des permissions.
 
-## Validation
+## Vérification
 
 ```sh
+npm audit
 npm run build
-npx playwright install chromium
 npm test
-npm run preview
+npm run preview -- --ignore-lock --host 127.0.0.1 --port 4325
 ```
 
-Playwright démarre son propre serveur sur le port 4332 et utilise le dernier build. Si /usr/bin/chromium existe, son installation via Playwright est facultative. Les tests contrôlent le rendu mobile des 27 pages, les liens SEO et les cinq outils.
+La compilation vérifie les types avant de produire `dist`. Playwright démarre son serveur sur le port 4332 et teste le dernier build. Si /usr/bin/chromium manque, installer Chromium avec `npx playwright install chromium`. Pour les trois moteurs, installer `npx playwright install chromium firefox webkit` puis lancer `ALL_BROWSERS=1 npm test`. La tâche manuelle Static checks de GitHub Actions utilise cette variante. Vérifier les quotas avant exécution. Dependabot propose des mises à jour une fois sa configuration active sur la branche par défaut.
 
-## Cloudflare Pages
+Les tests vérifient les URL du sitemap, canonical, hreflang, titres, descriptions, JSON-LD, liens internes, 404, neuf largeurs de 320 à 1920 px, exemples de calcul, lecture QR, téléchargements binaires, traitement local, libellés, clavier et règles axe sur un échantillon. Relire les traductions sur appareil réel. Tester manuellement avec VoiceOver ou NVDA, à 200 % et 400 %, avec un mobile peu puissant et un presse-papiers verrouillé. La simulation de largeur et les tests axe ne certifient pas la conformité WCAG.
 
-1. Après validation de la PR, connecter uniquement ce dépôt à Pages et choisir main comme branche de production.
-2. Garder la racine du dépôt, choisir Node 24 (NODE_VERSION=24), la commande `npm run build` et le dossier de sortie `dist`. Laisser installer les dépendances de développement. Aucun Worker ni secret nécessaire.
-3. Vérifier sur l’aperçu Pages les cinq outils, les trois langues, /robots.txt, /sitemap.xml et les en-têtes HTTP définis par public/_headers. Le serveur local Astro ne simule pas ces en-têtes.
-4. Avant mise en ligne, faire valider les mentions légales, les coordonnées du responsable et les pratiques de l’hébergeur. Le contact actuel utilise les tickets publics GitHub. Les URL canoniques ciblent le domaine prévu. Toute association de domaine ou modification DNS reste une opération séparée.
+## Organisation
 
-## Maintenance
+- `src/data.ts` regroupe langues, chemins, titres, descriptions, identifiants des outils et renvois.
+- `src/content.ts` fournit les paragraphes localisés. Chaque ligne contient trois versions dans l’ordre EN, FR, ES. Chaque version contient une paire formée du titre et du corps. Les questions des outils sont affichées dans des volets dépliables.
+- `src/pages/[...route].astro` compose navigation, SEO, articles, guides, cartes et pied de page. `src/pages/sitemap.xml.ts` décline les routes automatiquement. La page `src/pages/404.astro` reste hors sitemap.
+- `src/Panel.astro` et `src/client.ts` définissent les contrôles et les traitements. Les limites d’image et les mots des phrases de passe ont des modules séparés. Les styles communs résident dans `src/style.css`.
 
-Les routes et textes principaux sont dans src/data.ts, la page partagée dans src/pages et les traitements dans src/client.ts. Ajouter les traductions et tests correspondants à chaque nouvel outil. Le sitemap reprend automatiquement les routes déclarées.
+Pour ajouter un outil ou un guide, ajouter une ligne à la fin de additions sans réordonner les routes. Ajouter son index à toolIds ou guides et ses liens à related. Rédiger les traductions de contenu. Pour un outil, ajouter son icône dans le même ordre, son interface, son traitement local et ses tests. Pour modifier une traduction, mettre à jour le champ de la langue concernée et contrôler la page correspondante ainsi que ses balises. Pour une quatrième langue, adapter aussi les triplets, les chemins, le sélecteur, les mots, les images de partage et la logique de x-default. Recompiler et tester avant livraison.
 
-Images fixes uniquement, 25 Mo et 32 mégapixels maximum. Réencodage Canvas sans garantie de réduction, PNG vers WebP pour la compression. Aucun fichier envoyé au serveur.
+## Limites et vie privée
 
-L’emplacement masqué `[data-ad-slot="after-tool"]` est réservé à une éventuelle intégration AdSense. Aucun script publicitaire ou traceur actif. Avant activation, prévoir la gestion du consentement, mettre à jour la politique de confidentialité, réserver la hauteur du bloc et revoir la CSP avec les seules origines nécessaires.
+Les images fixes JPEG, PNG et WebP sont limitées à 25 millions d’octets, 32 millions de pixels et 32767 pixels par côté après décodage. La limite utile peut être inférieure sur mobile. Une lecture initiale des en-têtes courants précède le contrôle de l’image décodée. Le navigateur réencode une image fixe, avec fond blanc pour JPEG. Le compresseur exporte les PNG en WebP. La recherche d’une taille cible est approximative et peut échouer. Vérifier la lisibilité et les métadonnées avant diffusion. Le QR Wi-Fi contient les identifiants en clair. Ne jamais journaliser les saisies, y compris dans les tests, les rapports d’erreur et les outils de mesure.
+
+## Avant toute publication
+
+1. Vérifier les coordonnées réelles de l’éditeur. Les variables de compilation facultatives `PUBLIC_CONTACT_EMAIL` et `PUBLIC_PUBLISHER` apparaissent publiquement sur les pages institutionnelles. Ne jamais y mettre de secret. Une adresse de contact est définie par défaut dans le modèle de page. Les tickets GitHub restent publics. Vérifier que les tickets sont accessibles.
+2. Confirmer l’identité, le pays, la forme juridique, les mentions et coordonnées exigibles, le responsable de publication, l’hébergeur et le canal privé pour les droits. Documenter les données de connexion réellement conservées, les finalités, bases légales, destinataires, durées et transferts applicables. Faire adapter les pages aux obligations réelles avant ouverture. Ne jamais publier de modèle avec champs fictifs.
+3. Seulement après accord, connecter le dépôt à Cloudflare Pages, branche main, racine du dépôt, Node 24, commande `npm run build`, sortie `dist`, dépendances de développement incluses. Aucun Worker requis. Valider une prévisualisation privée avant la production. Vérifier que les prévisualisations ne sont pas indexables.
+4. Après autorisation distincte pour le domaine, associer tools.momentum-habits.com dans Pages. Contrôler DNS, certificat, redirection HTTPS et en-têtes de `public/_headers`. Vérifier une vraie réponse 404 pour une URL inconnue et la cohérence des barres finales. Activer HSTS seulement après vérification de tous les hôtes concernés. Ne pas appliquer includeSubDomains ni preload à l’aveugle.
+5. Dans Search Console, confirmer la propriété, vérifier la balise déjà présente sur la racine et soumettre `https://tools.momentum-habits.com/sitemap.xml`. Inspecter accueil, outil et guide dans chaque langue. Contrôler les canonical retenues et les exclusions. Tester PageSpeed Insights mobile et ordinateur. Comparer les mesures de laboratoire aux données réelles disponibles au 75e percentile, notamment LCP, INP et CLS.
+
+## Publicité désactivée
+
+Aucune régie, CMP, balise d’analyse ni annonce active. `PUBLIC_AD_LAYOUT=true` affiche uniquement une zone de démonstration de 280 px après les explications des outils sauf les mots de passe. Laisser cette variable absente en production. La prévisualisation locale Astro ne reproduit pas automatiquement les en-têtes Cloudflare.
+
+Après accord et vérification de l’éligibilité, configurer dans AdSense le site et le mode de vérification officiel. Vérifier les règles Google en vigueur et choisir une CMP certifiée pour les régions concernées. Décrire les partenaires, les finalités et les choix dans la politique de confidentialité. Prévoir refus, retrait et réouverture des préférences. Tester les parcours avant chargement publicitaire. Conserver les pages de saisie sensible sans scripts tiers et privilégier les guides. Ne jamais envoyer de saisies aux partenaires.
+
+Créer uniquement après réception de la ligne officielle un fichier public/ads.txt avec les données exactes du compte. Vérifier sa réponse en texte brut à la racine. Examiner en environnement de test les origines strictement nécessaires pour script-src, connect-src, frame-src, img-src et style-src. Appliquer une politique spécifique aux pages concernées, sans désactiver la CSP globale. Vérifier les requêtes réseau, le consentement, les décalages de page et la séparation entre commandes et annonces. Ne jamais simuler de clic publicitaire.
+
+## Mentions légales et partenariats
+
+Les pages /legal/, /fr/legal/ et /es/legal/ indiquent le pays de gestion du projet. Avant ouverture commerciale, confirmer les obligations applicables en Espagne. PUBLIC_PUBLISHER désigne le véritable responsable. PUBLIC_BUSINESS_ADDRESS et PUBLIC_BUSINESS_NIF sont des champs facultatifs affichés sur ces trois pages si le responsable est renseigné. Toute valeur de ces champs sera publique après déploiement. Ne renseigner que les données validées pour publication. Vérifier également les bases légales et les durées de conservation des courriels et journaux.
+
+Le lien de partenariat de chaque page Contact ouvre la messagerie avec un objet localisé. Il ne valide aucun contrat et n’envoie rien automatiquement.
