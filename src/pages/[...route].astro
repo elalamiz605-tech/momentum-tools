@@ -24,7 +24,7 @@ import {
   Globe,
   Zap,
   Scaling,
-  CaseSensitive, FilePlus, Files, FileDown,
+  CaseSensitive, FilePlus, Files, FileDown, FileText,
   ChevronDown,
   Layers,
 } from "@lucide/astro";
@@ -60,7 +60,7 @@ const title =
     (i === 8
       ? t("Contact support", "Contacter l’équipe", "Contactar con el equipo")
       : n[i]) +
-    (isTool ? " · " + benefits[l] : "") +
+    (isTool && !(i === 21 && lang === "es") ? " · " + benefits[l] : "") +
     " | Momentum Tools",
   url = new URL(path(l, i), Astro.site);
 const icons = [
@@ -70,7 +70,7 @@ const icons = [
   KeyRound,
   WholeWord,
   Scaling,
-  CaseSensitive, FilePlus, Files, FileDown,
+  CaseSensitive, FilePlus, Files, FileDown, FileText,
 ];
 const tools = t("All tools", "Tous les outils", "Todas las herramientas");
 const schema = {

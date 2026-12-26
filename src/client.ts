@@ -623,3 +623,81 @@ if ([18, 19, 20].includes(tool)) {
     }
   };
 }
+
+if (tool === 21) {
+  const input = el("#documents"),
+    run = el("#process"),
+    clear = el("#clear");
+  function resetResult() {
+    if (download.hasAttribute("href")) URL.revokeObjectURL(download.href);
+    download.removeAttribute("href");
+    download.hidden = true;
+    status.textContent = "";
+    alertUser();
+  }
+  input.onchange = () => {
+    resetResult();
+    const file = input.files?.[0];
+    run.disabled = !file || file.size > 25000000;
+    if (file && run.disabled)
+      alertUser(t("Maximum 25 MB", "Maximum 25 Mo", "Máximo 25 MB"));
+  };
+  clear.onclick = () => {
+    resetResult();
+    input.value = "";
+    run.disabled = true;
+  };
+  run.onclick = async () => {
+    const file = input.files?.[0];
+    if (!file || run.disabled) return;
+    resetResult();
+    run.disabled = clear.disabled = input.disabled = true;
+    status.textContent = t("Reading PDF…", "Lecture du PDF…", "Leyendo PDF…");
+    try {
+      const { convert } = await import("./word");
+      const { blob, missing } = await convert(file, (n, total) => {
+        status.textContent =
+          t("Page", "Page", "Página") + " " + n + " / " + total;
+      });
+      download.href = URL.createObjectURL(blob);
+      download.download = file.name.replace(/\.pdf$/i, "") + ".docx";
+      download.hidden = false;
+      status.textContent = "DOCX · " + bytes(blob.size);
+      if (missing.length)
+        alertUser(
+          t(
+            "Skipped pages without text",
+            "Pages sans texte ignorées",
+            "Páginas omitidas sin texto",
+          ) +
+            " · " +
+            missing.join(", "),
+        );
+    } catch (e) {
+      status.textContent = "";
+      const reason = e instanceof Error ? e.message : "";
+      alertUser(
+        reason === "ocr"
+          ? t(
+              "No text found. Use OCR first.",
+              "Aucun texte détecté. Utilisez un OCR.",
+              "No hay texto seleccionable. Usa OCR primero.",
+            )
+          : reason === "limit"
+            ? t(
+                "Split this PDF into shorter files.",
+                "Divisez ce PDF en fichiers plus courts.",
+                "Divide el PDF en archivos más pequeños.",
+              )
+            : t(
+                "Choose a readable, unprotected PDF.",
+                "Choisissez un PDF lisible et non protégé.",
+                "Elige un PDF válido y sin contraseña.",
+              ),
+      );
+    } finally {
+      clear.disabled = input.disabled = false;
+      run.disabled = !download.hidden;
+    }
+  };
+}

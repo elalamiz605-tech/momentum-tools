@@ -84,7 +84,7 @@ export const descriptions = [
   ],
 ];
 
-export const toolIds = [1, 2, 3, 4, 5, 9, 10, 18, 19, 20];
+export const toolIds = [1, 2, 3, 4, 5, 9, 10, 18, 19, 20, 21];
 export const guides = [11, 12, 13, 14, 15];
 export const locales = (l: number) => (en: string, fr: string, es: string) =>
   [en, fr, es][l];
@@ -197,6 +197,12 @@ const additions = [
     "Allégez la structure d’un PDF sans réduire la qualité des images. Comparez les tailles avant de télécharger la copie optimisée.",
     "Intenta reducir el tamaño de un PDF gratis sin alterar las imágenes. Compara el peso antes y después. Los escaneos pueden quedar igual.",
   ],
+  [
+    "pdf-a-word", "PDF to Word", "Convertir un PDF en Word", "Convertir PDF a Word gratis",
+    "Turn selectable PDF text into an editable Word document in your browser. No uploads or account needed.",
+    "Récupérez le texte sélectionnable d’un PDF dans un document Word modifiable, sans inscription ni envoi de fichier.",
+    "Pasa de PDF a Word sin registro. Convierte el texto seleccionable en un documento DOCX editable sin subir tu archivo a Internet.",
+  ],
 ];
 
 for (const [slug, ...fields] of additions) {
@@ -224,9 +230,10 @@ export const related: Record<number, number[]> = {
   13: [2, 9],
   14: [3],
   15: [4],
-  18: [19, 20],
+  18: [19, 20, 21],
   19: [1, 18],
   20: [18, 1],
+  21: [18, 20, 5],
 };
 
 const snippets: Record<number, string[]> = {

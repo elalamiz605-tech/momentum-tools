@@ -186,19 +186,20 @@ const speed = t("words/min", "mots/min", "palabras/min");
       </a>
     </>
   )}
-  {[18,19,20].includes(i) && <>
+  {[18,19,20,21].includes(i) && <>
     <label class="drop">{i===19?"JPG / PNG":"PDF"} · {i===18?"2–20":i===19?"1–20":"1"} · {t("25 MB total","25 Mo au total","25 MB en total")}
-      <input id="documents" type="file" multiple={i!==20} accept={i===19?"image/jpeg,image/png":".pdf,application/pdf"} />
+      <input id="documents" type="file" multiple={i<20} accept={i===19?"image/jpeg,image/png":".pdf,application/pdf"} />
     </label>
+    {i===21 && <small>{t("Up to 100 pages. Text only, no OCR or images.","100 pages maximum. Texte seul, sans OCR ni images.","Hasta 100 páginas. Solo texto, sin OCR ni imágenes.")}</small>}
     <ol id="order" class="grid gap-2"></ol>
     <button id="process" disabled>{names[l][i]}</button>
     <button id="clear">{reset}</button>
   </>}
-  {(image || i === 3 || [18,19,20].includes(i)) && (
+  {(image || i === 3 || [18,19,20,21].includes(i)) && (
     <>
       <output id="status" aria-live="polite"></output>
       <a hidden class="btn" id="download" download>
-        {t("Download", "Télécharger", "Descargar")} {i === 3 ? "PNG" : i>=18?"PDF":""}
+        {t("Download", "Télécharger", "Descargar")} {i === 3 ? "PNG" : i===21?"Word (.docx)":i>=18?"PDF":""}
       </a>
     </>
   )}

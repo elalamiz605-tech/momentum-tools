@@ -1545,3 +1545,16 @@ for (const [slug, , ...copies] of practical) {
     copies.map(([, , , , check, tip]) => [check, tip]),
   ];
 }
+
+pages[21] = [
+  [
+    ["How to convert a PDF to Word", "Select a PDF, start conversion and download the DOCX. Open it in Word or LibreOffice Writer. Try editing one sentence before saving your copy."],
+    ["Comment convertir un PDF en Word ?", "Choisissez le PDF, lancez la conversion puis téléchargez le DOCX. Ouvrez-le dans Word ou LibreOffice Writer et modifiez une phrase avant d’enregistrer votre copie."],
+    ["Cómo pasar de PDF a Word", "Selecciona un PDF, pulsa «Convertir PDF a Word gratis» y descarga el DOCX. Ábrelo en Word o LibreOffice Writer. Si estás actualizando un currículum, prueba a cambiar una fecha y guarda una copia."],
+  ],
+  [
+    ["Can I convert a scan?", "Try copying a line from the PDF first. Image-only scans need optical character recognition (OCR). This tool extracts text only. Check column order, line breaks and figures against the original."],
+    ["Et pour un document scanné ?", "Essayez de copier une ligne du PDF. Un scan sans texte nécessite une reconnaissance optique de caractères (OCR). Cet outil extrait uniquement le texte. Vérifiez les colonnes, les retours à la ligne et les chiffres."],
+    ["¿Se puede convertir un PDF escaneado?", "Prueba a copiar una línea del PDF. Si solo contiene imágenes, primero necesitarás reconocimiento óptico de caracteres (OCR). El conversor extrae solo el texto. Comprueba los importes, el orden de las columnas y los saltos de línea con el original."],
+  ],
+];

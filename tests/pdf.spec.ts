@@ -57,3 +57,36 @@ test("compress and reject corrupt PDF", async ({ page }) => {
   await expect(page.locator("[role=alert]")).toBeVisible();
   await expect(page.locator("#download")).toBeHidden();
 });
+
+test("Spanish PDF to editable Word on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/es/pdf-a-word/");
+  const doc = await PDFDocument.create();
+  doc.addPage().drawText("España & acción");
+  doc.addPage();
+  doc.addPage().drawText("Última página");
+  await page.setInputFiles("#documents", {
+    name: "cv.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await doc.save()),
+  });
+  await page.click("#process");
+  await expect(page.locator("#download")).toBeVisible();
+  await expect(page.locator("[role=alert]")).toContainText("sin texto · 2");
+  const wait = page.waitForEvent("download");
+  await page.click("#download");
+  const file = await wait;
+  expect(file.suggestedFilename()).toBe("cv.docx");
+  const { execFileSync } = await import("node:child_process");
+  const xml = execFileSync(
+    "unzip",
+    ["-p", await file.path(), "word/document.xml"],
+    { encoding: "utf8" },
+  );
+  expect(xml).toMatch(/España &amp; acción.*pageBreakBefore.*Última página/s);
+  await page.click("#clear");
+  await page.setInputFiles("#documents", await pdf(400));
+  await page.click("#process");
+  await expect(page.locator("[role=alert]")).toContainText("OCR");
+  await expect(page.locator("#download")).toBeHidden();
+});
