@@ -49,7 +49,7 @@ Les images fixes JPEG, PNG et WebP sont limitées à 25 millions d’octets, 32 
 
 ## Publicité désactivée
 
-Aucune régie, CMP, balise d’analyse ni annonce active. `PUBLIC_AD_LAYOUT=true` affiche uniquement une zone de démonstration de 280 px après les explications des outils sauf les mots de passe. Laisser cette variable absente en production. La prévisualisation locale Astro ne reproduit pas automatiquement les en-têtes Cloudflare.
+Aucune publicité active. GA4 fonctionne sur consentement explicite. `PUBLIC_AD_LAYOUT=true` affiche uniquement une zone de démonstration de 280 px après les explications des outils sauf les mots de passe. Laisser cette variable absente en production. La prévisualisation locale Astro ne reproduit pas automatiquement les en-têtes Cloudflare.
 
 Après accord et vérification de l’éligibilité, configurer dans AdSense le site et le mode de vérification officiel. Vérifier les règles Google en vigueur et choisir une CMP certifiée pour les régions concernées. Décrire les partenaires, les finalités et les choix dans la politique de confidentialité. Prévoir refus, retrait et réouverture des préférences. Tester les parcours avant chargement publicitaire. Conserver les pages de saisie sensible sans scripts tiers et privilégier les guides. Ne jamais envoyer de saisies aux partenaires.
 
@@ -60,3 +60,11 @@ Créer uniquement après réception de la ligne officielle un fichier public/ads
 Les pages /legal/, /fr/legal/ et /es/legal/ indiquent le pays de gestion du projet. Avant ouverture commerciale, confirmer les obligations applicables en Espagne. PUBLIC_PUBLISHER désigne le véritable responsable. PUBLIC_BUSINESS_ADDRESS et PUBLIC_BUSINESS_NIF sont des champs facultatifs affichés sur ces trois pages si le responsable est renseigné. Toute valeur de ces champs sera publique après déploiement. Ne renseigner que les données validées pour publication. Vérifier également les bases légales et les durées de conservation des courriels et journaux.
 
 Le lien de partenariat de chaque page Contact ouvre la messagerie avec un objet localisé. Il ne valide aucun contrat et n’envoie rien automatiquement.
+
+## Mesure GA4
+
+Le composant Consent.astro charge analytics.ts sur les pages statiques. Le refus et l’accord expirent après 180 jours. Le bouton au-dessus du pied de page permet le retrait. Le mode basique ne charge Google qu’après accord. Les trois autorisations publicitaires restent refusées. La balise s’exécute dans un cadre vide de même origine pour séparer les écouteurs automatiques des formulaires. Ce cadre ne constitue pas une frontière de sécurité contre un script malveillant.
+
+Le code compte une page_view par document consenti et un tool_use à la première interaction prise en charge par document (saisie, sélection de fichier, génération, copie ou téléchargement). Ce dernier indique un usage, sans garantir le succès du traitement. Seuls le chemin statique et le nom technique de l’outil décrivent le contenu. La 404 utilise /404/.
+
+Avant publication, désactiver la mesure améliorée, les données fournies par les utilisateurs et Google Signals dans la propriété G-YDRHS356JV. Vérifier les destinations connectées, la durée de conservation, les transferts et les coordonnées du responsable dans la notice. Déclarer tool_id comme dimension personnalisée d’événement. Vérifier avec la vraie balise et des données fictives les requêtes collect, les champs dl, dr, dt et les événements dans DebugView en environnement de recette. Tester aussi le retrait et les en-têtes réellement servis. Les tests Playwright simulent le script Google et contrôlent les commandes en amont.
