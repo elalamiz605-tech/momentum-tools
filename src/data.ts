@@ -174,10 +174,10 @@ const additions = [
     "merge-pdf",
     "Merge PDF files",
     "Fusionner des PDF",
-    "Unir archivos PDF",
+    "Unir PDF online",
     "Combine two or more PDFs into one document. Set the order before downloading your merged PDF directly from your browser.",
     "Réunissez plusieurs PDF en un document. Choisissez l’ordre des fichiers avant de télécharger le PDF final depuis votre navigateur.",
-    "Combina varios PDF en un documento. Elige el orden de los archivos antes de descargar el PDF final desde tu navegador.",
+    "Une varios archivos PDF gratis y sin registro. Ordena el currículum y los certificados y descarga un solo PDF sin subir tus documentos a un servidor.",
   ],
   [
     "images-to-pdf",
@@ -192,10 +192,10 @@ const additions = [
     "compress-pdf",
     "Compress a PDF",
     "Compresser un PDF",
-    "Comprimir un PDF",
+    "Comprimir PDF online",
     "Reduce PDF overhead without lowering image quality. Compare file sizes before downloading a smaller copy.",
     "Allégez la structure d’un PDF sans réduire la qualité des images. Comparez les tailles avant de télécharger la copie optimisée.",
-    "Optimiza la estructura de un PDF sin reducir la calidad de las imágenes. Compara los tamaños antes de descargar la copia.",
+    "Intenta reducir el tamaño de un PDF gratis sin alterar las imágenes. Compara el peso antes y después. Los escaneos pueden quedar igual.",
   ],
 ];
 
@@ -233,7 +233,7 @@ const snippets: Record<number, string[]> = {
   0: [
     "Compress or convert photos, create static QR codes, generate passwords and time a speech. Free local tools in English, French and Spanish.",
     "Compressez vos photos, créez un QR code, générez un mot de passe ou estimez un discours. Des outils gratuits sans inscription, sur votre appareil.",
-    "Comprime fotos, crea códigos QR, genera contraseñas y calcula la duración de un discurso. Herramientas locales gratuitas sin registro.",
+    "Une o comprime archivos PDF, convierte fotos en PDF y crea códigos QR gratis. Todo en tu navegador, sin registro y sin subir tus archivos.",
   ],
   2: [
     "Convert images between JPEG, PNG and WebP on your device. Check dimensions, quality and transparency before saving the result.",
