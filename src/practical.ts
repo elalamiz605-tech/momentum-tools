@@ -288,4 +288,32 @@ export const practical: Guide[] = [
       "Deja fuera las contraseñas, el código y los enlaces que distinguen mayúsculas. Revisa la primera palabra después de cada abreviatura antes de sustituir el borrador.",
     ],
   ],
+  [
+    "pasar-cv-pdf-a-word",
+    [21, 18],
+    [
+      "How to edit a PDF résumé in Word",
+      "Recover the text of your résumé as a DOCX, update a job and check the reading order before submitting a new application.",
+      "Check whether the text can be copied",
+      "If you still have the original Word file, edit that copy to keep its layout. Otherwise, copy a job title and its dates from the PDF into a plain text editor. If you can only select a picture, run optical character recognition (OCR) first. For selectable text, open PDF to Word below, choose the file and download the DOCX. The converter works in your browser and leaves out photos and graphics.",
+      "Check each job against its dates",
+      "Open the DOCX next to the PDF. In a two-column résumé, a date can end up next to the wrong employer. Put each role, employer and date range on one line, then add the duties below. Check your email and phone number digit by digit. Save a new copy and reopen it in the format requested by the employer.",
+    ],
+    [
+      "Comment modifier un CV en PDF dans Word",
+      "Récupérez le texte d’un CV en DOCX, ajoutez une expérience et vérifiez les dates avant d’envoyer votre candidature.",
+      "Vérifier que le texte se copie",
+      "Si vous avez encore le fichier Word d’origine, modifiez-le pour conserver sa mise en page. Sinon, copiez un intitulé de poste et ses dates dans un éditeur de texte. Si vous ne pouvez sélectionner qu’une image, utilisez d’abord la reconnaissance optique de caractères (OCR). Si le texte se copie, ouvrez le convertisseur ci-dessous, choisissez le PDF et téléchargez le DOCX. Le traitement se fait dans le navigateur. Les photos et les éléments graphiques sont omis.",
+      "Rattacher les dates au bon poste",
+      "Comparez le DOCX et le PDF côte à côte. Sur un CV à deux colonnes, une date peut se retrouver face au mauvais employeur. Regroupez le poste, l’entreprise et la période sur une ligne, puis placez les missions en dessous. Vérifiez votre adresse e-mail et votre numéro de téléphone. Enregistrez une copie au format demandé et rouvrez-la avant l’envoi.",
+    ],
+    [
+      "Cómo pasar un CV de PDF a Word y editarlo gratis",
+      "Convierte tu currículum en un DOCX editable, añade tu último empleo y revisa las fechas antes de enviar el CV a un portal de empleo.",
+      "¿Puedes copiar el texto del currículum?",
+      "Si conservas el Word original, edítalo para mantener el diseño. Si solo tienes el PDF, copia el nombre de un puesto y sus fechas en el Bloc de notas. Si la página es una imagen sin texto seleccionable, primero necesitarás reconocimiento óptico de caracteres (OCR). Si puedes copiar el texto, abre «Convertir PDF a Word gratis» al final de esta guía, selecciona el CV y descarga el DOCX. El archivo se procesa en tu navegador. Las fotos y los gráficos quedan fuera.",
+      "Cómo corregir un CV de dos columnas",
+      "Abre el DOCX junto al PDF. Si las fechas han quedado agrupadas al final, coloca cada periodo junto al puesto correspondiente. Por ejemplo, escribe «Auxiliar de tienda · Madrid · marzo de 2023 a junio de 2025» en una línea y añade las tareas debajo. Comprueba el teléfono, el correo y las tildes de tus apellidos. Guarda una copia en el formato que pide la oferta y ábrela antes de adjuntarla.",
+    ],
+  ],
 ];
