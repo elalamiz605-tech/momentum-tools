@@ -37,7 +37,8 @@ function start(remaining: number) {
   const preview = location.hostname.endsWith(".momentum-tools.pages.dev");
   tag("js", new Date());
   tag("config", id, {
-    send_page_view: false,
+    // Static pages use only the initial GA4 config view, once per document.
+    send_page_view: true,
     page_location: location.origin + path,
     ...(preview && new URLSearchParams(location.search).get("ga_debug") === "1"
       ? { debug_mode: true }
@@ -52,7 +53,6 @@ function start(remaining: number) {
     allow_ad_personalization_signals: false,
     allow_enhanced_conversions: false,
   });
-  tag("event", "page_view", { send_to: id });
   const script = document.createElement("script");
   script.referrerPolicy = "no-referrer";
   script.async = true;

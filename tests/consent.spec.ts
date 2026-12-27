@@ -54,7 +54,6 @@ for (const prefix of ["/", "/fr/", "/es/"])
       "update",
       expect.anything(),
       "G-YDRHS356JV",
-      "page_view",
       "tool_use",
     ]);
     expect(queue[1][2]).toEqual({
@@ -68,8 +67,8 @@ for (const prefix of ["/", "/fr/", "/es/"])
     expect(queue[3][2].page_location).toBe(
       new URL(page.url()).origin + prefix + "word-counter/",
     );
-    expect(queue[3][2].send_page_view).toBe(false);
-    expect(queue[5][2].tool_id).toBe("word-counter");
+    expect(queue[3][2].send_page_view).toBe(true);
+    expect(queue[4][2].tool_id).toBe("word-counter");
     expect((await context.cookies()).some((c) => c.name === "_ga")).toBe(true);
     await page.click("#manage");
     await page.click("#deny");
@@ -234,4 +233,67 @@ test("Withdrawal during gtag download and explicit re-consent", async ({
   // Wait past the final scheduled cleanup to verify a new grant is respected.
   await page.waitForTimeout(4200);
   expect(await names()).toContain("_ga");
+});
+
+test("One automatic view per document, including consent changes and reload", async ({
+  page,
+}) => {
+  const id = "G-YDRHS356JV";
+  let loads = 0;
+  await page.route(
+    "https://www.googletagmanager.com/gtag/js?id=" + id,
+    (route) => {
+      loads++;
+      return route.fulfill({
+        contentType: "application/javascript",
+        body: "/* commands inspected in dataLayer */",
+      });
+    },
+  );
+  const counts = () =>
+    page.evaluate((id) => {
+      const commands = Array.from(
+        (window as any).dataLayer ?? [],
+        (a: IArguments) => Array.from(a),
+      );
+      const configs = commands.filter(
+        ([cmd, target]) => cmd === "config" && target === id,
+      );
+      return {
+        configs: configs.length,
+        automatic: configs.filter((a) => a[2].send_page_view !== false).length,
+        manual: commands.filter((a) => a[0] === "event" && a[1] === "page_view")
+          .length,
+        uses: commands.filter((a) => a[0] === "event" && a[1] === "tool_use")
+          .length,
+      };
+    }, id);
+  await page.goto("/fr/word-counter/");
+  expect(await counts()).toEqual({
+    configs: 0,
+    automatic: 0,
+    manual: 0,
+    uses: 0,
+  });
+  await page.click("#allow");
+  const once = { configs: 1, automatic: 1, manual: 0, uses: 0 };
+  expect(await counts()).toEqual(once);
+  for (const action of ["allow", "deny", "allow"]) {
+    await page.click("#manage");
+    await page.click("#" + action);
+    expect(await counts()).toEqual(once);
+  }
+  await page.evaluate(() => {
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    );
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await page.fill("#words", "MOMTEST8472");
+  await page.fill("#words", "MOMTEST8472 again");
+  expect(await counts()).toEqual({ ...once, uses: 1 });
+  await expect.poll(() => loads).toBe(1);
+  await page.reload();
+  await expect.poll(counts).toEqual(once);
+  await expect.poll(() => loads).toBe(2);
 });
