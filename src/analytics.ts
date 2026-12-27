@@ -11,9 +11,8 @@ const get = (s: string) => document.getElementById(s)!;
 const { path, id: tool } = get("cookies").dataset;
 const choices = get("choices"),
   manage = get("manage");
-let frame: HTMLIFrameElement | undefined,
+let initialized = false,
   used = false,
-  viewed = false,
   timer: number;
 let tag: ((...args: unknown[]) => void) | undefined;
 function openSettings(show: boolean) {
@@ -21,24 +20,28 @@ function openSettings(show: boolean) {
   manage.setAttribute("aria-expanded", String(show));
 }
 function start(remaining: number) {
-  if (frame) return;
-  // Keep automatic DOM listeners away from the tools and downloads.
-  frame = document.createElement("iframe");
-  frame.hidden = true;
-  frame.title = "Google Analytics";
-  frame.referrerPolicy = "no-referrer";
-  document.body.append(frame);
-  const w = frame.contentWindow as Window & { dataLayer: IArguments[] };
-  w.dataLayer = [];
-  tag = function () {
-    w.dataLayer.push(arguments);
+  if (tag) return;
+  const w = window as Window & {
+    dataLayer?: IArguments[];
+    gtag?: (...args: unknown[]) => void;
   };
-  tag("consent", "default", denied);
+  Reflect.set(window, "ga-disable-" + id, false);
+  w.dataLayer ??= [];
+  tag = w.gtag ??= function () {
+    w.dataLayer!.push(arguments);
+  };
+  if (!initialized) tag("consent", "default", denied);
   tag("consent", "update", { ...denied, analytics_storage: "granted" });
+  if (initialized) return;
+  initialized = true;
+  const preview = location.hostname.endsWith(".momentum-tools.pages.dev");
   tag("js", new Date());
   tag("config", id, {
     send_page_view: false,
-    page_location: "https://tools.momentum-habits.com" + path,
+    page_location: location.origin + path,
+    ...(preview && new URLSearchParams(location.search).get("ga_debug") === "1"
+      ? { debug_mode: true }
+      : {}),
     page_title: path,
     page_referrer: "",
     cookie_domain: "none",
@@ -48,20 +51,20 @@ function start(remaining: number) {
     allow_ad_personalization_signals: false,
     allow_enhanced_conversions: false,
   });
-  if (!viewed) tag("event", "page_view", { send_to: id });
-  viewed = true;
-  const script = w.document.createElement("script");
+  tag("event", "page_view", { send_to: id });
+  const script = document.createElement("script");
   script.referrerPolicy = "no-referrer";
   script.async = true;
   script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
-  w.document.head.append(script);
+  script.onerror = () => console.warn("GA4: gtag.js failed to load");
+  document.head.append(script);
 }
 function stop() {
-  if (frame) {
-    Reflect.set(frame.contentWindow!, "ga-disable-" + id, true);
-    tag?.("consent", "update", denied);
-    frame.remove();
-    frame = tag = undefined;
+  if (tag) {
+    // Removing a script element cannot unload code that already ran.
+    Reflect.set(window, "ga-disable-" + id, true);
+    tag("consent", "update", denied);
+    tag = undefined;
   }
   for (const name of ["_ga", "_ga_YDRHS356JV"])
     document.cookie = name + "=; Max-Age=0; Path=/";

@@ -63,7 +63,7 @@ Le lien de partenariat de chaque page Contact ouvre la messagerie avec un objet 
 
 ## Mesure GA4
 
-Le composant Consent.astro charge analytics.ts sur les pages statiques. Le refus et l’accord expirent après 180 jours. Le bouton au-dessus du pied de page permet le retrait. Le mode basique ne charge Google qu’après accord. Les trois autorisations publicitaires restent refusées. La balise s’exécute dans un cadre vide de même origine pour séparer les écouteurs automatiques des formulaires. Ce cadre ne constitue pas une frontière de sécurité contre un script malveillant.
+Le composant Consent.astro charge analytics.ts sur les pages statiques. Le refus et l’accord expirent après 180 jours. Le bouton au-dessus du pied de page permet le retrait. Le mode basique ne charge Google qu’après accord. Les trois autorisations publicitaires restent refusées. La balise est chargée dans la page principale après accord. Le retrait active ga-disable, révoque le consentement et efface les cookies GA. Sur une prévisualisation Cloudflare du projet, ajouter ?ga_debug=1 pour tester DebugView. Ce paramètre est exclu du chemin envoyé à GA4.
 
 Le code compte une page_view par document consenti et un tool_use à la première interaction prise en charge par document (saisie, sélection de fichier, génération, copie ou téléchargement). Ce dernier indique un usage, sans garantir le succès du traitement. Seuls le chemin statique et le nom technique de l’outil décrivent le contenu. La 404 utilise /404/.
 

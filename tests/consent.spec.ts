@@ -5,6 +5,11 @@ const csp = readFileSync("public/_headers", "utf8").match(
 )![1];
 for (const prefix of ["/", "/fr/", "/es/"])
   test("Consent Mode " + prefix, async ({ page, context }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text());
+    });
     const external: string[] = [];
     await page.route("**/*", async (route) => {
       const r = route.request();
@@ -29,13 +34,16 @@ for (const prefix of ["/", "/fr/", "/es/"])
     await expect(page.locator("#choices")).toBeHidden();
     await page.fill("#words", "SECRET");
     expect(external).toEqual([]);
+    expect(
+      (await context.cookies()).some((c) => c.name.startsWith("_ga")),
+    ).toBe(false);
     await page.click("#manage");
     await page.click("#allow");
     await expect.poll(() => external.length).toBe(1);
     await page.fill("#words", "SECRET2");
     await page.fill("#words", "SECRET3");
     const queue = await page
-      .frameLocator("iframe")
+
       .locator("html")
       .evaluate(() =>
         (window as any).dataLayer.map((a: IArguments) => Array.from(a)),
@@ -53,13 +61,24 @@ for (const prefix of ["/", "/fr/", "/es/"])
       ...queue[0][2],
       analytics_storage: "granted",
     });
+    expect(errors).toEqual([]);
+    expect(await page.evaluate(() => typeof (window as any).gtag)).toBe(
+      "function",
+    );
+    expect(queue[3][2].page_location).toBe(
+      new URL(page.url()).origin + prefix + "word-counter/",
+    );
     expect(queue[3][2].send_page_view).toBe(false);
     expect(queue[5][2].tool_id).toBe("word-counter");
     expect((await context.cookies()).some((c) => c.name === "_ga")).toBe(true);
     await page.click("#manage");
     await page.click("#deny");
     expect((await context.cookies()).some((c) => c.name === "_ga")).toBe(false);
-    await expect(page.locator("iframe")).toHaveCount(0);
+    await expect
+      .poll(() =>
+        page.evaluate(() => Reflect.get(window, "ga-disable-G-YDRHS356JV")),
+      )
+      .toBe(true);
   });
 
 test("Expired choice, PDF metadata and withdrawal across tabs", async ({
@@ -91,7 +110,7 @@ test("Expired choice, PDF metadata and withdrawal across tabs", async ({
     buffer: Buffer.from("PRIVATE"),
   });
   const commands = await page
-    .frameLocator("iframe")
+
     .locator("html")
     .evaluate(() => JSON.stringify((window as any).dataLayer));
   expect(commands).toContain("merge-pdf");
@@ -99,10 +118,14 @@ test("Expired choice, PDF metadata and withdrawal across tabs", async ({
   expect(commands).not.toMatch(/SECRET|PRIVATE/);
   const other = await context.newPage();
   await other.goto("/fr/");
-  await expect(other.locator("iframe")).toHaveCount(1);
+  await expect(other.locator('head script[src*="gtag/js"]')).toHaveCount(1);
   await other.click("#manage");
   await other.click("#deny");
-  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(() => Reflect.get(window, "ga-disable-G-YDRHS356JV")),
+    )
+    .toBe(true);
   expect(loads).toEqual(
     Array(2).fill("https://www.googletagmanager.com/gtag/js?id=G-YDRHS356JV"),
   );
