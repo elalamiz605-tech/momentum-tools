@@ -293,3 +293,13 @@ for (const [slug, tools, ...copies] of practical) {
     descriptions[language].push(summary);
   });
 }
+
+export const cookieId = slugs.push("cookies") - 1;
+[
+  ["Cookie policy", "How Momentum Tools stores your choice, what Google Analytics measures and how to withdraw permission."],
+  ["Politique de cookies", "Comment Momentum Tools conserve votre choix, ce que mesure Google Analytics et comment retirer votre accord."],
+  ["Política de cookies", "Cómo guarda Momentum Tools tu decisión, qué mide Google Analytics y cómo retirar el consentimiento."],
+].forEach(([title, summary], l) => {
+  names[l].push(title);
+  descriptions[l].push(summary);
+});

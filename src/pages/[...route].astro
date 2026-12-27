@@ -4,6 +4,7 @@ import Panel from "../Panel.astro";
 import { content } from "../content";
 import {
   description,
+  cookieId,
   legalId,
   toolIds,
   guides,
@@ -45,9 +46,10 @@ const n = names[l],
   lang = languages[l];
 const isTool = toolIds.includes(i),
   guide = guides.includes(i);
-const publisher = import.meta.env.PUBLIC_PUBLISHER;
+const publisher = import.meta.env.PUBLIC_PUBLISHER || "ZIAD EL ALAMI";
 const address = import.meta.env.PUBLIC_BUSINESS_ADDRESS;
 const taxId = import.meta.env.PUBLIC_BUSINESS_NIF;
+const registry = import.meta.env.PUBLIC_BUSINESS_REGISTRY;
 const partnership = t(
   "Partnership proposal",
   "Proposition de partenariat",
@@ -287,6 +289,20 @@ const schema = {
                 </section>
               ),
             )}
+            {i === legalId && publisher && registry && (
+              <p>{t("Registration", "Immatriculation", "Inscripción registral")} · {registry}</p>
+            )}
+            {(i === 7 || i === cookieId) && (
+              <section>
+                <h2>{t("Your options", "Vos choix", "Tus opciones")}</h2>
+                <a class="next" data-open-settings href="#manage">{t("Cookie settings", "Gérer les cookies", "Configurar cookies")}</a>
+                <a class="next" href={path(l, i === 7 ? cookieId : 7)}>{n[i === 7 ? cookieId : 7]}</a>
+                <a class="next" href={path(l, legalId)}>{n[legalId]}</a>
+                <a class="next" href={`https://policies.google.com/technologies/partner-sites?hl=${lang}`} rel="noreferrer">{t("How Google uses data", "Utilisation des données par Google", "Cómo usa Google los datos")}</a>
+                <a class="next" href={`https://policies.google.com/privacy/frameworks?hl=${lang}`} rel="noreferrer">{t("International transfers", "Transferts internationaux", "Transferencias internacionales")}</a>
+                <a class="next" href="https://www.aepd.es/" rel="noreferrer">AEPD</a>
+              </section>
+            )}
             {related[i] && (
               <>
                 <h2>
@@ -299,9 +315,9 @@ const schema = {
                 ))}
               </>
             )}
-            {[6, 7, 8, legalId].includes(i) && publisher && (
+            {[6, 7, 8, legalId, cookieId].includes(i) && publisher && (
               <p>
-                {t("Publisher", "Éditeur", "Editor")} · {publisher}
+                {t("Publisher and data controller", "Éditeur et responsable du traitement", "Titular y responsable del tratamiento")} · {publisher}
               </p>
             )}
             {i === legalId && publisher && address && (
@@ -315,7 +331,7 @@ const schema = {
               </p>
             )}
             {i === legalId && publisher && taxId && <p>NIF · {taxId}</p>}
-            {[6, 7, 8, legalId].includes(i) && contact && (
+            {[6, 7, 8, legalId, cookieId].includes(i) && contact && (
               <p>
                 {t(
                   "Contact by email",
@@ -333,8 +349,8 @@ const schema = {
           )}
         </article>
       )}
-      {isTool && i !== 4 && import.meta.env.PUBLIC_AD_LAYOUT === "true" && (
-        <aside class="ad-preview" data-ad-slot="after-tool">
+      {guide && i >= 11 && i <= 15 && import.meta.env.PUBLIC_AD_LAYOUT === "true" && (
+        <aside class="ad-preview" data-ad-slot="after-guide">
           {t(
             "Reserved advertising space",
             "Espace publicitaire réservé",
@@ -391,7 +407,7 @@ const schema = {
     <Consent l={l} i={i} />
     <footer class="wrap flex flex-wrap gap-6">
       <span class="mr-auto">Momentum Tools</span>
-      {[16, 6, 7, legalId, 8].map((j) => (
+      {[16, 6, 7, cookieId, legalId, 8].map((j) => (
         <a href={path(l, j)}>{n[j]}</a>
       ))}
     </footer>

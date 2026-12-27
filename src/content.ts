@@ -1,6 +1,7 @@
+import { examples } from "./examples";
 import { practical } from "./practical";
 import { slugs } from "./data";
-import { legalId } from "./data";
+import { cookieId, legalId } from "./data";
 export function content(i: number, l: number) {
   return (pages[i] ?? []).map((row) => row[l]);
 }
@@ -1543,6 +1544,8 @@ for (const [slug, , ...copies] of practical) {
   pages[slugs.indexOf("guides/" + slug)] = [
     copies.map(([, , heading, steps]) => [heading, steps]),
     copies.map(([, , , , check, tip]) => [check, tip]),
+    examples[slug].map(([heading, body]) => [heading, body]),
+    examples[slug].map(([, , body], l) => [["Final check", "Dernière vérification", "Comprobación final"][l], body]),
   ];
 }
 
@@ -1556,5 +1559,46 @@ pages[21] = [
     ["Can I convert a scan?", "Try copying a line from the PDF first. Image-only scans need optical character recognition (OCR). This tool extracts text only. Check column order, line breaks and figures against the original."],
     ["Et pour un document scanné ?", "Essayez de copier une ligne du PDF. Un scan sans texte nécessite une reconnaissance optique de caractères (OCR). Cet outil extrait uniquement le texte. Vérifiez les colonnes, les retours à la ligne et les chiffres."],
     ["¿Se puede convertir un PDF escaneado?", "Prueba a copiar una línea del PDF. Si solo contiene imágenes, primero necesitarás reconocimiento óptico de caracteres (OCR). El conversor extrae solo el texto. Comprueba los importes, el orden de las columnas y los saltos de línea con el original."],
+  ],
+];
+
+pages[legalId].push([
+  ["Funding and recommendations", "Momentum Tools is free to use. This site currently displays no ads and earns no commission on links. A partnership enquiry does not guarantee coverage. Any future paid placement or commission link will be identified before you click."],
+  ["Financement et recommandations", "Momentum Tools est gratuit. Ce site ne diffuse actuellement aucune publicité et ne perçoit aucune commission sur les liens. Une demande de partenariat ne garantit aucune publication. Tout futur placement rémunéré ou lien donnant lieu à une commission sera signalé avant le clic."],
+  ["Financiación y recomendaciones", "Momentum Tools es gratuito. Este sitio no muestra anuncios ni cobra comisiones por sus enlaces. Una propuesta de colaboración no garantiza su publicación. Si se incluyen contenidos pagados o enlaces con comisión, se identificarán antes del clic."],
+]);
+
+pages[7].push(
+  [
+    ["Who handles your data?", "The publisher listed in the legal notice manages this site. We rely on our legitimate interest in delivering and securing the service for technical logs processed by our host, Cloudflare, and in answering messages for general correspondence. We use your consent for optional audience measurement."],
+    ["Qui traite vos données ?", "L’éditeur indiqué dans les mentions légales gère ce site. Notre intérêt légitime à fournir et sécuriser le service justifie le traitement des journaux techniques par notre hébergeur Cloudflare. Nous répondons aux demandes générales sur la base de notre intérêt légitime à assurer le suivi des échanges. La mesure d’audience facultative repose sur votre consentement."],
+    ["¿Quién trata tus datos?", "El titular indicado en el aviso legal gestiona este sitio. Nuestro interés legítimo en prestar y proteger el servicio fundamenta el tratamiento de registros técnicos por nuestro proveedor de alojamiento Cloudflare. Respondemos a consultas generales por nuestro interés legítimo en atenderlas. La medición opcional de audiencia se basa en tu consentimiento."],
+  ],
+  [
+    ["Retention and withdrawal", "Log retention depends on the hosting settings and security investigations. For correspondence, the relevant criteria are the time needed to resolve the request and any legal obligations or claims. Cookie lifetimes differ from retention of events already sent to Google. You may withdraw consent at any time without affecting the lawfulness of earlier processing."],
+    ["Conservation et retrait", "La durée de conservation des journaux dépend des réglages de l’hébergeur et des enquêtes de sécurité. Pour les courriels, les critères sont le temps de traitement de la demande, les obligations légales et les litiges éventuels. La durée des cookies diffère de celle des événements déjà transmis à Google. Le retrait du consentement est possible à tout moment et ne remet pas en cause la licéité des traitements antérieurs."],
+    ["Conservación y retirada", "La conservación de registros depende de los ajustes del alojamiento y de las investigaciones de seguridad. Para los correos se consideran el tiempo necesario para resolver la consulta, las obligaciones legales y posibles reclamaciones. La duración de las cookies difiere de la conservación de eventos ya enviados a Google. Puedes retirar tu consentimiento en cualquier momento sin afectar a la licitud del tratamiento anterior."],
+  ],
+);
+pages[cookieId] = [
+  [
+    ["Your choice on this device", "We keep your choice in local storage under momentum.analytics.v1 for 180 days. It contains your decision and its expiry time. This setting lets us remember a refusal as well as an acceptance. After expiry we ask again on your next visit. Clearing site data also resets the choice."],
+    ["Votre choix sur cet appareil", "Le stockage local du navigateur conserve votre décision et sa date d’expiration sous le nom momentum.analytics.v1 pendant 180 jours. Ce réglage sert à mémoriser le refus comme l’accord. Après expiration, nous reposons la question à la prochaine visite. Effacer les données du site réinitialise également ce choix."],
+    ["Tu elección en este dispositivo", "El almacenamiento local del navegador guarda tu decisión y su fecha de caducidad en momentum.analytics.v1 durante 180 días. Sirve para recordar tanto el rechazo como la aceptación. Al caducar, volveremos a preguntar en la siguiente visita. Borrar los datos del sitio también restablece tu elección."],
+  ],
+  [
+    ["Optional Google Analytics cookies", "Only after acceptance, Google Ireland Limited uses _ga to distinguish browsers and _ga_YDRHS356JV to maintain session state. Both have a configured lifetime of up to 180 days, limited by the time left on your choice. Google receives technical information including your IP during the connection and may process data in the United States. See Google’s information on international transfers below."],
+    ["Cookies facultatifs de Google Analytics", "Après votre accord uniquement, Google Ireland Limited utilise _ga pour distinguer les navigateurs et _ga_YDRHS356JV pour conserver l’état de la session. Leur durée est limitée à 180 jours et au temps restant avant l’expiration de votre choix. Google reçoit des informations techniques dont votre IP lors de la connexion et peut traiter des données aux États-Unis. Consultez ci-dessous ses informations sur les transferts internationaux."],
+    ["Cookies opcionales de Google Analytics", "Solo tras aceptar, Google Ireland Limited usa _ga para distinguir navegadores y _ga_YDRHS356JV para conservar el estado de la sesión. Su duración máxima es de 180 días y se limita al tiempo restante de tu elección. Google recibe datos técnicos, incluida la IP durante la conexión, y puede tratar datos en Estados Unidos. Consulta abajo su información sobre transferencias internacionales."],
+  ],
+  [
+    ["What we count", "We count views and the first tool interaction per page, for example word-counter. Our events exclude your text, passwords, file names and contents, and URL query strings. The site does not use advertising cookies or affiliate tracking."],
+    ["Ce que nous comptons", "Nous comptons les pages vues et la première utilisation d’un outil par page, par exemple word-counter. Nos événements excluent les saisies, les mots de passe, les noms et contenus de fichiers et les paramètres d’URL. Le site n’utilise ni cookies publicitaires ni suivi d’affiliation."],
+    ["Qué medimos", "Contamos las páginas vistas y el primer uso de una herramienta por página, por ejemplo word-counter. Nuestros eventos excluyen los textos, contraseñas, nombres y contenido de archivos y parámetros de URL. No usamos cookies publicitarias ni seguimiento de afiliación."],
+  ],
+  [
+    ["How to stop measurement", "Open Cookie settings and choose Reject. Measurement stops and the site deletes its Analytics cookies. All tools remain available. Repeat on each browser or device. This does not erase previously sent events."],
+    ["Comment arrêter la mesure", "Ouvrez Gérer les cookies et choisissez Refuser. La mesure cesse et le site supprime ses cookies Analytics. Tous les outils restent disponibles. Répétez ce choix sur chaque navigateur ou appareil. Les événements déjà transmis ne sont pas effacés par ce retrait."],
+    ["Cómo detener la medición", "Abre Configurar cookies y elige Rechazar. La medición se detiene y el sitio elimina sus cookies de Analytics. Todas las herramientas siguen disponibles. Repite la operación en cada navegador o dispositivo. La retirada no borra los eventos ya enviados."],
   ],
 ];
