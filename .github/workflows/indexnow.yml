@@ -10,7 +10,33 @@ concurrency:
   group: indexnow-production
   cancel-in-progress: false
 jobs:
+  manifest:
+    if: github.ref == 'refs/heads/main' && github.repository == 'elalamiz605-tech/momentum-tools'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      sitemap: ${{ steps.routes.outputs.sitemap }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run build
+      - run: python3 -m unittest discover -s tests -p test_indexnow.py
+      - id: routes
+        run: |
+          python3 - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          from pathlib import Path
+          from scripts.indexnow import manifest, urls_from
+          print("sitemap=" + manifest(urls_from(Path("dist/sitemap.xml").read_bytes())))
+          PYTHON
   notify:
+    needs: manifest
     if: github.ref == 'refs/heads/main' && github.repository == 'elalamiz605-tech/momentum-tools'
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -30,6 +56,8 @@ jobs:
           done
           exit 1
       - name: Verify production and notify changes
+        env:
+          EXPECTED_SITEMAP: ${{ needs.manifest.outputs.sitemap }}
         run: |
           set -euo pipefail
           ref=refs/notes/indexnow
