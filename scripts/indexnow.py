@@ -1,77 +1,140 @@
-"""Notify IndexNow only after the production deployment is available."""
+"""IndexNow for the official Momentum Tools production site only."""
 from concurrent.futures import ThreadPoolExecutor
+import argparse
 import hashlib
 import json
+import os
+from pathlib import Path
 import re
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
-from pathlib import Path
 
 HOST = "tools.momentum-habits.com"
 ROOT = f"https://{HOST}/"
+KEY = "997e952cf4e247628a54528d5ed2631c"
+LOCATION = ROOT + KEY + ".txt"
+API = "https://api.indexnow.org/indexnow"
 STATE = Path(".indexnow.json")
 
 
-def fetch(url, expected=None):
-    for attempt in range(5):
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
+def request(url, data=None, missing=False):
+    """Never follow redirects. Retry transient HTTP failures with bounded backoff."""
+    headers = {"User-Agent": "MomentumTools/1.0 (+" + ROOT + ")"}
+    if data is not None:
+        headers["Content-Type"] = "application/json; charset=utf-8"
+    req = urllib.request.Request(url, data=data, headers=headers)
+    opener = urllib.request.build_opener(NoRedirect)
+    for attempt in range(4):
+        delay = 2 ** (attempt + 1)
         try:
-            request = urllib.request.Request(url, headers={"User-Agent": "MomentumTools/1.0 (+https://tools.momentum-habits.com/)"})
-            with urllib.request.urlopen(request, timeout=15) as response:
-                data = response.read()
-                if response.status == 200 and (expected is None or data.strip() == expected):
-                    return data
-        except OSError as exc:
-            print(f"::warning::Fetch {url} failed {exc}", flush=True)
-            if attempt == 4:
+            with opener.open(req, timeout=20) as res:
+                if missing:
+                    raise RuntimeError(f"Removed URL still live: {url}")
+                if data is not None and res.status in (200, 202):
+                    print(f"IndexNow HTTP {res.status}", flush=True)
+                    return
+                if data is None and res.status == 200:
+                    return res.read()
+                raise RuntimeError(f"Unexpected HTTP {res.status} for {url}")
+        except urllib.error.HTTPError as error:
+            if missing and error.code in (404, 410):
+                return
+            transient = error.code in (408, 429, 500, 502, 503, 504)
+            if data is None and not missing and error.code == 404:
+                transient = True  # Cloudflare propagation
+            if not transient or attempt == 3:
                 raise
-        time.sleep(5)
-    raise RuntimeError(f"Unexpected production response for {url}")
+            retry = error.headers.get("Retry-After")
+            if retry:
+                if not retry.isdigit() or int(retry) > 60:
+                    raise  # Leave long waits or HTTP dates to a later run.
+                delay = max(delay, int(retry))
+        except OSError:
+            # A POST timeout may mean the server already received the batch.
+            if data is not None or attempt == 3:
+                raise
+        print(f"Retrying {url} in {delay}s", flush=True)
+        time.sleep(delay)
 
 
 def valid(url):
-    return url.startswith(ROOT) and re.fullmatch(r"([a-z0-9-]+/)*", url[len(ROOT):])
+    return (isinstance(url, str) and url.startswith(ROOT)
+            and re.fullmatch(r"([a-z0-9-]+/)*", url[len(ROOT):]) is not None)
 
 
-def changes(previous, current):
-    return sorted(url for url in previous.keys() | current.keys()
-                  if previous.get(url) != current.get(url) and valid(url))
+def urls_from(xml):
+    tree = ET.fromstring(xml)
+    nodes = tree.findall("{*}url")
+    urls = [node.findtext("{*}loc") for node in nodes]
+    if (tree.tag.split("}")[-1] != "urlset" or not urls or len(nodes) != len(tree)
+            or any(len(n.findall("{*}loc")) != 1 for n in nodes)
+            or not all(map(valid, urls)) or len(urls) != len(set(urls))):
+        raise ValueError("Invalid, empty, duplicate or non-production sitemap")
+    return urls
 
 
-def main():
-    keyfile, = Path("public").glob("????????????????????????????????.txt")
-    key = keyfile.stem
-    assert re.fullmatch("[a-f0-9]{32}", key)
-    location = ROOT + keyfile.name
-    fetch(location, key.encode())
-    sitemap = ET.fromstring(fetch(ROOT + "sitemap.xml"))
-    urls = [node.text for node in sitemap.findall("{*}url/{*}loc")]
-    if not urls or not all(map(valid, urls)):
-        raise ValueError("Invalid production sitemap")
-    previous = json.loads(STATE.read_text()) if STATE.exists() else {}
-    current = {}
+def fingerprint(html):
+    if b"<html" not in html.lower() or b"</html>" not in html.lower():
+        raise ValueError("Incomplete HTML response")
+    # Ignore changes to asset hashes, not changes to page markup or metadata.
+    normalized = re.sub(rb'/_astro/[^" ]+?\.(js|css)"', rb'/_astro/\1"', html)
+    return hashlib.sha256(normalized).hexdigest()
+
+
+def run(submit=False, state=STATE, fetch=request, before_post=None):
+    if fetch(LOCATION).strip() != KEY.encode():
+        raise ValueError("Production key mismatch")
+    urls = urls_from(fetch(ROOT + "sitemap.xml"))
+    previous = json.loads(state.read_text()) if state.exists() else {}
+    if not isinstance(previous, dict) or not all(
+        valid(u) and isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v)
+        for u, v in previous.items()
+    ) or (state.exists() and not previous):
+        raise ValueError("Invalid IndexNow state")
     with ThreadPoolExecutor(max_workers=4) as pool:
-        pages = pool.map(fetch, urls)
-    for url, html in zip(urls, pages):
-        # Ignore asset fingerprints in script and stylesheet links.
-        normalized = re.sub(rb'/_astro/[^" ]+?\.(js|css)"', rb'/_astro/\1"', html)
-        current[url] = hashlib.sha256(normalized).hexdigest()
-    batch = changes(previous, current)
-    print(f"::notice::Key verified. Sitemap: {len(current)} URLs. Changes: {len(batch)}", flush=True)
-    if batch:
-        body = dict(host=HOST, key=key, keyLocation=location, urlList=batch)
-        request = urllib.request.Request("https://api.indexnow.org/indexnow",
-            data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(request, timeout=30) as response:
-            print(f"::notice::IndexNow HTTP {response.status}")
-            if response.status not in (200, 202):
-                raise RuntimeError("Submission not accepted")
-    STATE.write_text(json.dumps(current))
+        current = dict(zip(urls, map(fingerprint, pool.map(fetch, urls))))
+    removed = previous.keys() - current.keys()
+    for url in sorted(removed):
+        fetch(url, missing=True)
+    changed = {url for url in current if previous.get(url) != current[url]}
+    batch = sorted(changed | removed)
+    print(f"Sitemap {len(urls)}, new {len(current.keys()-previous.keys())}, "
+          f"modified {len(changed & previous.keys())}, removed {len(removed)}")
+    if len(batch) > 10000:
+        raise ValueError("IndexNow request limit exceeded")
+    if batch and submit:
+        if before_post:
+            before_post()
+        body = dict(host=HOST, key=KEY, keyLocation=LOCATION, urlList=batch)
+        fetch(API, data=json.dumps(body).encode())
+        temp = state.with_suffix(".tmp")
+        temp.write_text(json.dumps(current, sort_keys=True))
+        temp.replace(state)
+    return batch
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except Exception as exc:
-        print(f"::error::{exc}")
-        raise
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--submit", action="store_true", help="Production Actions only")
+    args = parser.parse_args()
+    if args.submit and (os.getenv("GITHUB_REF") != "refs/heads/main"
+                        or os.getenv("GITHUB_ACTIONS") != "true"
+                        or os.getenv("GITHUB_REPOSITORY") != "elalamiz605-tech/momentum-tools"):
+        parser.error("Submission requires the official main workflow")
+    import subprocess
+
+    def check_head():
+        head = subprocess.check_output(
+            ["git", "ls-remote", "--exit-code", "origin", "refs/heads/main"], text=True
+        ).split()[0]
+        if head != os.environ["GITHUB_SHA"]:
+            raise RuntimeError("Superseded deployment, skipping submission")
+
+    run(args.submit, before_post=check_head)
