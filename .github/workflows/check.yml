@@ -10,7 +10,17 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            browsers: chromium webkit
+            projects: --project=chromium --project=webkit
+          - os: windows-latest
+            browsers: firefox
+            projects: --project=firefox
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -23,55 +33,9 @@ jobs:
       - run: npm ci
       - run: npm audit
       - run: npm run build
-      - run: python3 -m unittest discover -s tests -p test_indexnow.py
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - name: Diagnose Firefox export on local preview
-        run: |
-          which xvfb-run
-          npm run preview -- --ignore-lock --port 4435 --host 127.0.0.1 &
-          server=$!
-          trap 'kill "$server" || true' EXIT
-          sleep 4
-          xvfb-run -a node --input-type=module <<'JS'
-          import {firefox} from 'playwright';
-          import fs from 'node:fs';
-          for (const variant of ['test.webp','test.WEBP','test.webp.png','headed.webp','handlers.webp','mime.webp','data.webp']){
-            const dir=fs.mkdtempSync('/tmp/ffprobe');
-            if(variant==='handlers.webp')fs.writeFileSync(dir+'/handlers.json',JSON.stringify({defaultHandlersVersion:{},mimeTypes:{'image/webp':{action:0,ask:false,extensions:['webp']}},schemes:{}}));
-            const b=await firefox.launchPersistentContext(dir,{headless:variant!=='headed.webp',acceptDownloads:true});
-            const p=await b.newPage();
-            p.on('console',m=>console.log('PROBE',variant,m.text().slice(0,150)));
-            p.on('pageerror',e=>console.log('PROBE',e.message));
-            p.on('download',d=>console.log('PROBE',variant,'download',d.suggestedFilename()));
-            await p.goto('http://127.0.0.1:4435/image-compressor/');
-            await p.click('#deny');
-            const buffer=await p.screenshot();
-            await p.setInputFiles('#file',variant==='small'?'public/touch.png':{name:'input.png',mimeType:'image/png',buffer});
-            const a=p.locator('#download');
-            await a.waitFor();
-            await p.locator('#quality').press('Home');
-            await a.waitFor();
-            await a.evaluate(async(a,v)=>{
-              const blob=await (await fetch(a.href)).blob();
-              a.download=v;
-              a.href=document.querySelector('#preview').src;
-              if(v==='mime.webp') a.href=URL.createObjectURL(blob.slice(0,blob.size,'application/octet-stream'));
-              if(v==='data.webp') a.href='data:image/webp;base64,UklGRg==';
-              if(['jpeg','png','bin'].includes(v)) a.download='test.'+v;
-              if(v==='data') a.href=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});
-              if(v==='simple') a.href=URL.createObjectURL(new Blob(['hello'],{type:'image/webp'}));
-              document.addEventListener('click',e=>console.log('click',e.target.id,e.defaultPrevented),true);
-              console.log(a.download,blob.size,blob.type,a.href.slice(0,25));
-              a.scrollIntoView({block:'center'});
-            },variant);
-            if(variant==='keyboard')await a.press('Enter',{noWaitAfter:true});
-            else if(variant==='synthetic')await a.evaluate(a=>a.click());
-            else await a.click({noWaitAfter:true,timeout:4000});
-            await p.waitForTimeout(1700);
-            console.log('PROBE',variant,p.url().slice(0,65));
-            await b.close();
-          }
-          JS
-      - run: npm test
+      - if: runner.os == 'Linux'
+        run: python3 -m unittest discover -s tests -p test_indexnow.py
+      - run: npx playwright install --with-deps ${{ matrix.browsers }}
+      - run: npm test -- ${{ matrix.projects }}
         env:
           ALL_BROWSERS: "1"

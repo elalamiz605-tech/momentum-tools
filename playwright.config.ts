@@ -18,18 +18,7 @@ export default defineConfig({
     },
     ...(all
       ? ([
-          {
-            name: "firefox",
-            use: {
-              browserName: "firefox",
-              launchOptions: {
-                firefoxUserPrefs: {
-                  "browser.helperApps.neverAsk.saveToDisk": "image/webp,image/jpeg,image/png",
-                  "browser.download.always_ask_before_handling_new_types": false,
-                },
-              },
-            },
-          },
+          { name: "firefox", use: { browserName: "firefox" } },
           { name: "webkit", use: { browserName: "webkit" } },
         ] as const)
       : []),

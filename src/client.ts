@@ -35,7 +35,6 @@ if ([1, 2, 9].includes(tool)) {
   let timer = 0,
     revision = 0,
     src = "",
-    exportUrl = "",
     url = "";
   const limit = t(
     "Use an image up to 25 MB and 32 MP.",
@@ -47,9 +46,6 @@ if ([1, 2, 9].includes(tool)) {
     clearTimeout(timer);
     alertUser();
     URL.revokeObjectURL(url);
-    if (exportUrl) URL.revokeObjectURL(exportUrl);
-    exportUrl = "";
-    download.removeAttribute("href");
     download.hidden = preview.hidden = true;
     status.textContent = "";
     el("#quality-box").hidden = format?.value === "png";
@@ -147,15 +143,7 @@ if ([1, 2, 9].includes(tool)) {
           }
           if (id !== revision) return;
           url = URL.createObjectURL(blob);
-          preview.src = url;
-          // Keep the preview decodable and offer the same WebP bytes as a
-          // binary download, avoiding inline image handling in Firefox.
-          if (type === "webp") {
-            exportUrl = URL.createObjectURL(
-              blob.slice(0, blob.size, "application/octet-stream"),
-            );
-          }
-          download.href = exportUrl || url;
+          preview.src = download.href = url;
           download.download =
             (f.name.replace(/\.[^.]*$/, "") || "image") +
             "-momentum." +
