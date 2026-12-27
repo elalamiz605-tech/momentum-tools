@@ -27,19 +27,23 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - name: Diagnose Firefox export on local preview
         run: |
-          npm run preview -- --ignore-lock --port 4332 --host 127.0.0.1 &
+          which xvfb-run
+          npm run preview -- --ignore-lock --port 4435 --host 127.0.0.1 &
           server=$!
           trap 'kill "$server" || true' EXIT
           sleep 4
-          node --input-type=module <<'JS'
+          xvfb-run -a node --input-type=module <<'JS'
           import {firefox} from 'playwright';
-          const b=await firefox.launch();
-          for(const variant of ['original','jpeg','png','bin','data','simple','keyboard','small','synthetic']){
-            const p=await b.newPage({acceptDownloads:true});
+          import fs from 'node:fs';
+          for (const variant of ['test.webp','test.WEBP','test.webp.png','headed.webp','handlers.webp','mime.webp','data.webp']){
+            const dir=fs.mkdtempSync('/tmp/ffprobe');
+            if(variant==='handlers.webp')fs.writeFileSync(dir+'/handlers.json',JSON.stringify({defaultHandlersVersion:{},mimeTypes:{'image/webp':{action:0,ask:false,extensions:['webp']}},schemes:{}}));
+            const b=await firefox.launchPersistentContext(dir,{headless:variant!=='headed.webp',acceptDownloads:true});
+            const p=await b.newPage();
             p.on('console',m=>console.log('PROBE',variant,m.text().slice(0,150)));
             p.on('pageerror',e=>console.log('PROBE',e.message));
             p.on('download',d=>console.log('PROBE',variant,'download',d.suggestedFilename()));
-            await p.goto('http://127.0.0.1:4332/image-compressor/');
+            await p.goto('http://127.0.0.1:4435/image-compressor/');
             await p.click('#deny');
             const buffer=await p.screenshot();
             await p.setInputFiles('#file',variant==='small'?'public/touch.png':{name:'input.png',mimeType:'image/png',buffer});
@@ -49,7 +53,10 @@ jobs:
             await a.waitFor();
             await a.evaluate(async(a,v)=>{
               const blob=await (await fetch(a.href)).blob();
-              if(v==='original') a.href=document.querySelector('#preview').src;
+              a.download=v;
+              a.href=document.querySelector('#preview').src;
+              if(v==='mime.webp') a.href=URL.createObjectURL(blob.slice(0,blob.size,'application/octet-stream'));
+              if(v==='data.webp') a.href='data:image/webp;base64,UklGRg==';
               if(['jpeg','png','bin'].includes(v)) a.download='test.'+v;
               if(v==='data') a.href=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});
               if(v==='simple') a.href=URL.createObjectURL(new Blob(['hello'],{type:'image/webp'}));
@@ -62,9 +69,8 @@ jobs:
             else await a.click({noWaitAfter:true,timeout:4000});
             await p.waitForTimeout(1700);
             console.log('PROBE',variant,p.url().slice(0,65));
-            await p.close();
+            await b.close();
           }
-          await b.close();
           JS
       - run: npm test
         env:
