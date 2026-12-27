@@ -3,3 +3,7 @@ dist/
 .astro/
 test-results/
 playwright-report/
+
+.indexnow.json
+.indexnow.tmp
+__pycache__/

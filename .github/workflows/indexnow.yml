@@ -4,19 +4,18 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   checks: read
 concurrency:
   group: indexnow-production
   cancel-in-progress: false
 jobs:
   notify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'elalamiz605-tech/momentum-tools'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
       - name: Wait for Cloudflare Pages
         env:
           GH_TOKEN: ${{ github.token }}
@@ -30,10 +29,21 @@ jobs:
             esac
           done
           exit 1
-      - uses: actions/cache@v5
-        with:
-          path: .indexnow.json
-          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: indexnow-v1-
-      - name: Notify IndexNow
-        run: python3 scripts/indexnow.py
+      - name: Verify production and notify changes
+        run: |
+          set -euo pipefail
+          ref=refs/notes/indexnow
+          key=$(git rev-parse HEAD:public/997e952cf4e247628a54528d5ed2631c.txt)
+          remote=$(git ls-remote origin "$ref")
+          if [[ -n "$remote" ]]; then
+            git fetch --no-tags origin "$ref:$ref"
+            git notes --ref=indexnow show "$key" > .indexnow.json
+          fi
+          old=$(git hash-object .indexnow.json 2>/dev/null || true)
+          python3 scripts/indexnow.py --submit
+          if [[ "$(git hash-object .indexnow.json)" != "$old" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git notes --ref=indexnow add -f -F .indexnow.json "$key"
+            git push origin "$ref:$ref"
+          fi

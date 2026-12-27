@@ -18,6 +18,7 @@ jobs:
       - run: npm ci
       - run: npm audit
       - run: npm run build
+      - run: python3 -m unittest discover -s tests -p test_indexnow.py
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
         env:
