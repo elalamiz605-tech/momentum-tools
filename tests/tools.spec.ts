@@ -60,6 +60,9 @@ test("QR round trip", async ({ page }) => {
 for (const action of ["compressor", "converter"])
   test(action, async ({ page }) => {
     await page.goto("/image-" + action + "/");
+    // Exercise the real refusal path before interacting with the export controls.
+    await page.locator("#deny").click();
+    await expect(page.locator("#choices")).toBeHidden();
     const png = await page.screenshot();
     await page.setInputFiles("#file", {
       name: "input.png",
@@ -78,9 +81,23 @@ for (const action of ["compressor", "converter"])
       : ["webp"]) {
       if (action === "converter") await page.selectOption("#format", type);
       await expect(page.locator("#status")).toContainText(type.toUpperCase());
-      const finished = page.waitForEvent("download");
-      await page.click("#download");
-      const data = await readFile(await (await finished).path());
+      const link = page.locator("#download");
+      const extension = type === "jpeg" ? "jpg" : type;
+      const filename = "input-momentum." + extension;
+      await expect(link).toHaveAttribute("download", filename);
+      await expect(link).toHaveAttribute("href", /^blob:/);
+      await page.locator("#preview").evaluate((img: HTMLImageElement) => img.decode());
+      await link.evaluate((a) => a.scrollIntoView({ block: "center" }));
+      await link.click({ trial: true, timeout: 5000 });
+      const [download] = await test.step("Download " + filename, () =>
+        Promise.all([
+          page.waitForEvent("download", { timeout: 10000 }),
+          link.click({ timeout: 5000 }),
+        ]),
+      );
+      expect(download.suggestedFilename()).toBe(filename);
+      expect(await download.failure()).toBeNull();
+      const data = await readFile(await download.path());
       expect(data.toString("hex", 0, 4)).toBe(
         (
           { jpeg: "ffd8ffe0", png: "89504e47", webp: "52494646" } as Record<
