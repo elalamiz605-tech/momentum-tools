@@ -27,6 +27,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def request(url, data=None, missing=False):
     """Never follow redirects. Retry transient HTTP failures with bounded backoff."""
     headers = {"User-Agent": "MomentumTools/1.0 (+" + ROOT + ")"}
+    if data is None:
+        headers["Cache-Control"] = "no-cache"
     if data is not None:
         headers["Content-Type"] = "application/json; charset=utf-8"
     req = urllib.request.Request(url, data=data, headers=headers)
@@ -88,10 +90,26 @@ def fingerprint(html):
     return hashlib.sha256(normalized).hexdigest()
 
 
-def run(submit=False, state=STATE, fetch=request, before_post=None):
+def manifest(urls):
+    digest = hashlib.sha256("\n".join(sorted(urls)).encode()).hexdigest()
+    return f"{len(urls)}-{digest}"
+
+
+def production_urls(fetch, expected):
+    for attempt in range(13):
+        urls = urls_from(fetch(ROOT + "sitemap.xml"))
+        if expected is None or manifest(urls) == expected:
+            return urls
+        print(f"Sitemap mismatch: got {manifest(urls)}, expected {expected}", flush=True)
+        if attempt < 12:
+            time.sleep(10)
+    raise RuntimeError("Production sitemap still differs from build, submission blocked")
+
+
+def run(submit=False, state=STATE, fetch=request, before_post=None, expected=None):
     if fetch(LOCATION).strip() != KEY.encode():
         raise ValueError("Production key mismatch")
-    urls = urls_from(fetch(ROOT + "sitemap.xml"))
+    urls = production_urls(fetch, expected)
     previous = json.loads(state.read_text()) if state.exists() else {}
     if not isinstance(previous, dict) or not all(
         valid(u) and isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v)
@@ -137,4 +155,7 @@ if __name__ == "__main__":
         if head != os.environ["GITHUB_SHA"]:
             raise RuntimeError("Superseded deployment, skipping submission")
 
-    run(args.submit, before_post=check_head)
+    expected = os.getenv("EXPECTED_SITEMAP")
+    if args.submit and (not expected or not STATE.is_file()):
+        parser.error("Submission requires a build manifest and previous IndexNow state")
+    run(args.submit, before_post=check_head, expected=expected)

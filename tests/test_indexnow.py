@@ -49,6 +49,33 @@ class IndexNow(unittest.TestCase):
         self.assertEqual(self.posts, [dict(host=ix.HOST, key=ix.KEY,
                                          keyLocation=ix.LOCATION, urlList=first)])
 
+    @patch("scripts.indexnow.time.sleep")
+    def test_stale_then_current(self, sleep):
+        self.submit()
+        self.posts.clear()
+        new = [ix.ROOT + prefix + "cookies/" for prefix in ("", "fr/", "es/")]
+        for url in new:
+            self.pages[url] = b"<html>cookies</html>"
+        expected = ix.manifest(new + [ix.ROOT])
+        sleep.side_effect = lambda _: self.pages.update({
+            ix.ROOT + "sitemap.xml": xml([ix.ROOT] + new)})
+        for _ in range(2):
+            ix.run(True, self.state, self.fetch, expected=expected)
+        sleep.assert_called_once_with(10)
+        self.assertEqual([p["urlList"] for p in self.posts], [sorted(new)])
+        self.assertEqual(len(json.loads(self.state.read_text())), 4)
+
+    @patch("scripts.indexnow.time.sleep")
+    def test_same_count_wrong_routes(self, sleep):
+        self.submit()
+        self.posts.clear()
+        original = self.state.read_bytes()
+        with self.assertRaisesRegex(RuntimeError, "submission blocked"):
+            ix.run(True, self.state, self.fetch, expected=ix.manifest([ix.ROOT + "other/"]))
+        self.assertEqual(sleep.call_count, 12)
+        self.assertEqual(self.posts, [])
+        self.assertEqual(self.state.read_bytes(), original)
+
     def test_deltas(self):
         old, new = ix.ROOT + "old/", ix.ROOT + "new/"
         self.pages[old] = b"<html>old</html>"
