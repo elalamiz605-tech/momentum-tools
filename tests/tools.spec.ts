@@ -92,7 +92,8 @@ for (const action of ["compressor", "converter"])
       const [download] = await test.step("Download " + filename, () =>
         Promise.all([
           page.waitForEvent("download", { timeout: 10000 }),
-          link.click({ timeout: 5000 }),
+          // The download event and completed file are the completion signals.
+          link.click({ timeout: 5000, noWaitAfter: true }),
         ]),
       );
       expect(download.suggestedFilename()).toBe(filename);
