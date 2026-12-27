@@ -1,5 +1,5 @@
 ---
-import { path, slugs, toolIds } from "./data";
+import { cookieId, path, slugs, toolIds } from "./data";
 interface Props {
   l: number;
   i: number;
@@ -44,26 +44,16 @@ const [settings, notice, yes, no, details, policy] = [
     {settings}
   </button>
   <div id="choices" hidden>
-    <p>{notice}</p>
-    <p>
-      {details} <a href={path(l, 7)}>{policy}</a> ·{" "}
-      <a
-        href={"https://policies.google.com/privacy?hl=" + ["en", "fr", "es"][l]}
-        rel="noreferrer"
-      >
-        Google
-      </a>
-    </p>
+    <p>{notice} <a href={path(l, cookieId)}>{["Cookie policy","Politique de cookies","Política de cookies"][l]}</a> · <a href={path(l,7)}>{policy}</a></p>
+    <details>
+      <summary>{["Details and duration","Détails et durée","Detalles y duración"][l]}</summary>
+      <p>{details}</p>
+    </details>
     <div class="flex gap-3">
       <button id="deny">{no}</button>
       <button id="allow">{yes}</button>
     </div>
   </div>
-  {i === 7 && (
-    <p>
-      {notice} {details}
-    </p>
-  )}
 </aside>
 <style>
   #choices {
@@ -82,6 +72,8 @@ const [settings, notice, yes, no, details, policy] = [
     box-shadow: 0 4px 32px #0005;
     font-size: 0.94rem;
   }
+  #choices details { margin-bottom: .75rem; }
+  #choices summary { cursor: pointer; color: white; }
   #choices p {
     margin-bottom: 0.75rem;
     color: white;
@@ -99,4 +91,8 @@ const [settings, notice, yes, no, details, policy] = [
 </style>
 <script>
   import "./analytics";
+  document.querySelector("[data-open-settings]")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    document.getElementById("manage")?.click();
+  });
 </script>

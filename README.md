@@ -49,7 +49,7 @@ Les images fixes JPEG, PNG et WebP sont limitées à 25 millions d’octets, 32 
 
 ## Publicité désactivée
 
-Aucune publicité active. GA4 fonctionne sur consentement explicite. `PUBLIC_AD_LAYOUT=true` affiche uniquement une zone de démonstration de 280 px après les explications des outils sauf les mots de passe. Laisser cette variable absente en production. La prévisualisation locale Astro ne reproduit pas automatiquement les en-têtes Cloudflare.
+Aucune publicité active. GA4 fonctionne sur consentement explicite. `PUBLIC_AD_LAYOUT=true` affiche uniquement une zone de démonstration de 280 px à la fin des cinq guides principaux. Laisser cette variable absente en production. La prévisualisation locale Astro ne reproduit pas automatiquement les en-têtes Cloudflare.
 
 Après accord et vérification de l’éligibilité, configurer dans AdSense le site et le mode de vérification officiel. Vérifier les règles Google en vigueur et choisir une CMP certifiée pour les régions concernées. Décrire les partenaires, les finalités et les choix dans la politique de confidentialité. Prévoir refus, retrait et réouverture des préférences. Tester les parcours avant chargement publicitaire. Conserver les pages de saisie sensible sans scripts tiers et privilégier les guides. Ne jamais envoyer de saisies aux partenaires.
 
@@ -57,7 +57,7 @@ Créer uniquement après réception de la ligne officielle un fichier public/ads
 
 ## Mentions légales et partenariats
 
-Les pages /legal/, /fr/legal/ et /es/legal/ indiquent le pays de gestion du projet. Avant ouverture commerciale, confirmer les obligations applicables en Espagne. PUBLIC_PUBLISHER désigne le véritable responsable. PUBLIC_BUSINESS_ADDRESS et PUBLIC_BUSINESS_NIF sont des champs facultatifs affichés sur ces trois pages si le responsable est renseigné. Toute valeur de ces champs sera publique après déploiement. Ne renseigner que les données validées pour publication. Vérifier également les bases légales et les durées de conservation des courriels et journaux.
+Les pages /legal/, /fr/legal/ et /es/legal/ indiquent le pays de gestion du projet. Avant ouverture commerciale, confirmer les obligations applicables en Espagne. PUBLIC_PUBLISHER remplace le nom public par défaut de ZIAD EL ALAMI. Avant monétisation, renseigner dans Cloudflare PUBLIC_BUSINESS_ADDRESS, PUBLIC_BUSINESS_NIF et, si applicable, PUBLIC_BUSINESS_REGISTRY. Ces données deviennent publiques dès la compilation. Vérifier également les bases légales et les durées de conservation des courriels et journaux.
 
 Le lien de partenariat de chaque page Contact ouvre la messagerie avec un objet localisé. Il ne valide aucun contrat et n’envoie rien automatiquement.
 
@@ -80,3 +80,5 @@ Une note Git sous `refs/notes/indexnow`, associée au fichier de clé, conserve 
 Dans Actions → IndexNow, vérifier les nombres d’ajouts, modifications et suppressions. HTTP 200 indique une réception réussie, HTTP 202 une réception en attente de vérification de la clé. Aucun des deux ne garantit l’indexation. Aucun POST si le lot est vide. En cas de 400, 403 ou 422, vérifier le format, la clé et le domaine. Les erreurs temporaires et 429 entraînent des tentatives limitées. Si la réponse au POST est perdue ou si la note ne peut être enregistrée après acceptation, vérifier les journaux avant de relancer pour limiter les doublons. Ne pas supprimer la référence Git, car son absence initialise un nouveau lot complet.
 
 Après `npm run build`, lancer `python3 -m unittest discover -s tests -p test_indexnow.py` pour les simulations hors ligne. La commande `python3 scripts/indexnow.py` consulte la production sans soumettre ni écrire d’état.
+
+Avant activation, confirmer la propriété du compte AdSense du domaine principal. Vérifier les durées GA4 et les garanties de transfert des prestataires. Intégrer une CMP certifiée Google compatible TCF pour les régions concernées et tester séparément chaque finalité. Un accord statistique ne vaut jamais accord publicitaire. Pour toute affiliation, indiquer la commission potentielle avant le lien et utiliser `rel="sponsored"`.
