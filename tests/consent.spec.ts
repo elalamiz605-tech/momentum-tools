@@ -130,3 +130,108 @@ test("Expired choice, PDF metadata and withdrawal across tabs", async ({
     Array(2).fill("https://www.googletagmanager.com/gtag/js?id=G-YDRHS356JV"),
   );
 });
+
+for (const host of [
+  "preview.momentum-tools.pages.dev",
+  "tools.momentum-habits.com",
+]) {
+  test("GA cookie scope and late writes " + host, async ({ page, context }) => {
+    const origin = "https://" + host;
+    const parent = host.slice(host.indexOf(".") + 1);
+    const url = origin + "/fr/word-counter/";
+    const names = ["_ga", "_ga_YDRHS356JV"];
+    const cookies = async () =>
+      (await context.cookies()).filter((c) => names.includes(c.name));
+    let loads = 0;
+    await page.route("**/*", (route) => {
+      const u = new URL(route.request().url());
+      if (u.origin === origin)
+        return route.fulfill({
+          path:
+            "dist" +
+            u.pathname +
+            (u.pathname.endsWith("/") ? "index.html" : ""),
+          headers: { "content-security-policy": csp },
+        });
+      expect(u.href).toBe(
+        "https://www.googletagmanager.com/gtag/js?id=G-YDRHS356JV",
+      );
+      loads++;
+      return route.fulfill({
+        contentType: "application/javascript",
+        body: 'document.cookie="_ga=active; Secure; Path=/"',
+      });
+    });
+    await page.goto(url);
+    await page.evaluate((parent) => {
+      document.cookie = "theme=dark; Path=/";
+      document.cookie = "_ga=host; Path=/; Secure";
+      document.cookie =
+        "_ga=domain; Domain=" +
+        location.hostname +
+        "; Path=/fr; Secure; Max-Age=86400";
+      document.cookie =
+        "_ga_YDRHS356JV=parent; Domain=" +
+        parent +
+        "; Path=/fr/; Secure; Expires=Wed, 01 Jan 2031 00:00:00 GMT";
+      document.cookie = "_ga_YDRHS356JV=path; Path=/fr/word-counter/; Secure";
+    }, parent);
+    expect(await cookies()).toHaveLength(4);
+    await page.click("#deny");
+    await expect.poll(cookies).toEqual([]);
+    await page.reload();
+    expect(loads).toBe(0);
+    await page.click("#manage");
+    await page.click("#allow");
+    await expect.poll(cookies).toHaveLength(1);
+    await page.click("#manage");
+    await page.click("#deny");
+    await expect.poll(cookies).toEqual([]);
+    await page.evaluate(
+      () => (document.cookie = "_ga_YDRHS356JV=late; Secure; Path=/"),
+    );
+    await expect.poll(cookies).toEqual([]);
+    await page.fill("#words", "test");
+    await page.reload();
+    await page.fill("#words", "again");
+    expect(await cookies()).toEqual([]);
+    expect(loads).toBe(1);
+    expect(await page.evaluate(() => document.cookie)).toBe("theme=dark");
+  });
+}
+
+test("Withdrawal during gtag download and explicit re-consent", async ({
+  page,
+  context,
+}) => {
+  let finish!: () => void;
+  const delayed = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const script = "https://www.googletagmanager.com/gtag/js?id=G-YDRHS356JV";
+  await page.route(script, async (route) => {
+    await delayed;
+    await route.fulfill({
+      contentType: "application/javascript",
+      body: 'document.cookie="_ga=late; Path=/"; window.mockLoaded=true',
+    });
+  });
+  await page.goto("/fr/word-counter/");
+  const loading = page.waitForRequest(script);
+  await page.click("#allow");
+  await loading;
+  await page.click("#manage");
+  await page.click("#deny");
+  finish();
+  await page.waitForFunction(() => Reflect.get(window, "mockLoaded"));
+  const names = async () => (await context.cookies()).map((c) => c.name);
+  await expect.poll(names).not.toContain("_ga");
+  await page.click("#manage");
+  await page.click("#allow");
+  await page.evaluate(() => {
+    document.cookie = "_ga=allowed; Path=/";
+  });
+  // Wait past the final scheduled cleanup to verify a new grant is respected.
+  await page.waitForTimeout(4200);
+  expect(await names()).toContain("_ga");
+});

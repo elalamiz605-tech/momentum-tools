@@ -45,6 +45,7 @@ function start(remaining: number) {
     page_title: path,
     page_referrer: "",
     cookie_domain: "none",
+    cookie_path: "/",
     cookie_expires: Math.max(1, Math.floor(remaining / 1000)),
     cookie_update: false,
     allow_google_signals: false,
@@ -56,18 +57,65 @@ function start(remaining: number) {
   script.referrerPolicy = "no-referrer";
   script.async = true;
   script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+  script.onload = clearIfDenied;
   script.onerror = () => console.warn("GA4: gtag.js failed to load");
   document.head.append(script);
 }
-function stop() {
-  if (tag) {
-    // Removing a script element cannot unload code that already ran.
-    Reflect.set(window, "ga-disable-" + id, true);
-    tag("consent", "update", denied);
-    tag = undefined;
+const gaCookies = ["_ga", "_ga_" + id.slice(2)];
+function clearIfDenied() {
+  if (tag) return;
+  const visible = new Set(
+    document.cookie.split("; ").map((pair) => pair.split("=")[0]),
+  );
+  const names = gaCookies.filter((name) => visible.has(name));
+  if (!names.length) return;
+
+  // Domain cookies and host-only cookies may coexist. Never target pages.dev.
+  const host = location.hostname;
+  const scopes = ["", "; Domain=" + host];
+  for (const parent of ["momentum-tools.pages.dev", "momentum-habits.com"]) {
+    if (host.endsWith("." + parent)) scopes.push("; Domain=" + parent);
   }
-  for (const name of ["_ga", "_ga_YDRHS356JV"])
-    document.cookie = name + "=; Max-Age=0; Path=/";
+  // Match directory cookies with and without the trailing slash.
+  const paths = new Set(["/", "/fr", "/fr/", "/es", "/es/"]);
+  let prefix = "";
+  for (const segment of location.pathname.split("/").filter(Boolean)) {
+    if (!/^[a-z0-9-]+$/i.test(segment)) break;
+    prefix += "/" + segment;
+    paths.add(prefix);
+    paths.add(prefix + "/");
+  }
+  for (const name of names)
+    for (const scope of scopes)
+      for (const cookiePath of paths)
+        document.cookie =
+          name +
+          "=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=" +
+          cookiePath +
+          scope +
+          (location.protocol === "https:" ? "; Secure" : "");
+}
+
+// A tag requested before withdrawal may finish loading afterwards.
+if (typeof cookieStore !== "undefined") {
+  cookieStore.addEventListener("change", (event) => {
+    if (
+      initialized &&
+      event.changed.some((c) => gaCookies.includes(c.name ?? ""))
+    )
+      clearIfDenied();
+  });
+}
+function stop() {
+  Reflect.set(window, "ga-disable-" + id, true);
+  if (tag) {
+    const revoke = tag;
+    tag = undefined;
+    revoke("consent", "update", denied);
+    for (const delay of [0, 250, 1500, 4000])
+      window.setTimeout(clearIfDenied, delay);
+  }
+  clearIfDenied();
 }
 function sync() {
   clearTimeout(timer);
