@@ -641,15 +641,15 @@ pages[7] = [
   [
     [
       "Network and contact",
-      "Hosting can process your IP address, requested path and browser information to deliver pages and protect the service. This version loads no advertising or analytics tags. GitHub applies its own policy when you follow the contact link. Issues are public. Use the email below for personal requests.",
+      "Hosting can process your IP address, requested path and browser information to deliver pages and protect the service. GitHub applies its own policy when you follow the contact link. Issues are public. Use the email below for personal requests.",
     ],
     [
       "Réseau et contact",
-      "L’hébergement peut traiter votre adresse IP, le chemin demandé et des informations sur le navigateur pour servir et sécuriser les pages. Cette version ne charge aucune balise publicitaire ou de mesure d’audience. GitHub applique sa propre politique si vous suivez le lien de contact. Les tickets sont publics. Pour une demande personnelle, utilisez le courriel ci-dessous.",
+      "L’hébergement peut traiter votre adresse IP, le chemin demandé et des informations sur le navigateur pour servir et sécuriser les pages. GitHub applique sa propre politique si vous suivez le lien de contact. Les tickets sont publics. Pour une demande personnelle, utilisez le courriel ci-dessous.",
     ],
     [
       "Red y contacto",
-      "El alojamiento puede tratar tu dirección IP, la ruta y datos del navegador para servir y proteger las páginas. Esta versión no carga etiquetas de publicidad ni de analítica. GitHub aplica su propia política al seguir el enlace de contacto. Los informes son públicos. Para consultas personales utiliza el correo indicado abajo.",
+      "El alojamiento puede tratar tu dirección IP, la ruta y datos del navegador para servir y proteger las páginas. GitHub aplica su propia política al seguir el enlace de contacto. Los informes son públicos. Para consultas personales utiliza el correo indicado abajo.",
     ],
   ],
 ];
