@@ -56,4 +56,54 @@ export const examples: Record<string, [Example, Example, Example]> = {
     ["Reconstruire une expérience qui a perdu ses colonnes", "Supposons que l’export place deux dates sur la première ligne et deux employeurs à la suite. Associez chaque période à son poste en consultant le PDF avant de déplacer le texte. Créez un paragraphe par poste avec l’intitulé, l’employeur et les dates. Utilisez une vraie liste pour les réalisations et un style de titre par rubrique. Le contenu restera lisible si les lignes changent sur un autre ordinateur.", "Enregistrez, fermez et rouvrez le document. Copiez le parcours dans un éditeur de texte brut pour contrôler l’ordre de lecture. Repérez les mots coupés puis vérifiez les sauts de page dans l’aperçu avant impression. Retirez les commentaires et révisions de la copie à envoyer. Gardez une version de travail séparée."],
     ["Reconstruir una experiencia que perdió sus columnas", "Imagina que la exportación coloca dos fechas en la primera línea y después dos empresas. Antes de mover el texto, relaciona cada periodo con su puesto consultando el PDF. Crea un párrafo por empleo con el cargo, la empresa y las fechas juntos. Usa una lista para los logros y estilos de título para cada sección. Así se entenderá el contenido aunque cambien los saltos de línea en otro ordenador.", "Guarda, cierra y vuelve a abrir el documento. Copia la experiencia profesional en un editor de texto plano para comprobar el orden de lectura. Busca palabras partidas y revisa los saltos de página en la vista de impresión. Quita los comentarios y las revisiones de la copia que enviarás. Conserva una versión editable aparte."],
   ],
+  "transparent-logo": [
+    ["Test a circular badge","Place the badge on a navy slide. Look at its four corners and the gaps inside letters. Repeat on a pale slide to reveal dark fringes.","If a halo remains, ask for a transparent export from the design file. Keep the original for future sizes."],
+    ["Tester un badge rond","Posez le badge sur une diapositive bleu marine. Examinez les quatre coins et les espaces dans les lettres. Recommencez sur fond clair pour repérer les liserés foncés.","Si un halo persiste, demandez un export transparent depuis le fichier de création. Gardez la source pour les autres dimensions."],
+    ["Probar una insignia circular","Pon el logo en una diapositiva azul marino. Mira las esquinas y los huecos de las letras. Repite sobre un fondo claro para detectar bordes oscuros.","Si queda un halo, pide una exportación transparente desde el archivo de diseño. Conserva el original para otros tamaños."],
+  ],
+  "retina-banner": [
+    ["A 600 pixel newsletter","For a slot 600 pixels wide, prepare widths of 600 and 1200. A 3 to 1 image should then measure 600 by 200 and 1200 by 400.","Display both at the same width. Compare the smallest lettering on a phone and check the file sizes before choosing the larger version."],
+    ["Une newsletter de 600 pixels","Pour un emplacement de 600 pixels, essayez les largeurs 600 et 1 200. Une bannière trois fois plus large que haute donnera 600 × 200 et 1 200 × 400 pixels.","Affichez les deux versions à la même largeur. Comparez les petites lettres sur téléphone et le poids des fichiers avant de retenir la plus grande."],
+    ["Un boletín de 600 píxeles","Para un espacio de 600 píxeles, prueba anchos de 600 y 1200. Si la imagen es tres veces más ancha que alta, obtendrás 600 × 200 y 1200 × 400 píxeles.","Muestra ambas al mismo ancho. Compara las letras pequeñas en un móvil y el peso de los archivos antes de elegir la versión grande."],
+  ],
+  "email-photo-budget": [
+    ["Six photos in a 10 MB message","Start with six files of 1 MB each. Encoding takes the total to about 8 MB before line breaks, headers and the message. Keep the remaining margin.","Add the actual exported sizes together. Send a test to yourself and open the attachments to check that labels remain legible."],
+    ["Six photos dans un message de 10 Mo","Visez six fichiers de 1 Mo chacun. Une fois encodés, ils pèsent environ 8 Mo avant les sauts de ligne, les en-têtes et le texte du message. Gardez le reste en réserve.","Additionnez les poids réels après export. Envoyez-vous un essai et vérifiez que les inscriptions restent lisibles."],
+    ["Seis fotos en un correo de 10 MB","Empieza con seis archivos de 1 MB. Una vez codificados ocuparán unos 8 MB antes de los saltos de línea, las cabeceras y el texto. Mantén el margen restante.","Suma los tamaños finales y envíate una prueba. Abre los archivos para comprobar que las etiquetas se leen bien."],
+  ],
+  "qr-print-test": [
+    ["A folded table tent","Try 30 mm and 40 mm versions on the same sheet. Fold it and check whether glare hides a corner.","Use two phones and open the menu on mobile data without signing in."],
+    ["Un chevalet de table","Imprimez des versions de 30 et 40 mm sur une feuille. Pliez-la et vérifiez si un reflet masque un coin.","Ouvrez le menu sur deux téléphones en données mobiles sans vous connecter à un compte."],
+    ["Un expositor de mesa","Imprime versiones de 30 y 40 mm en una hoja. Dóblala y comprueba si un reflejo tapa una esquina.","Abre el menú con dos móviles usando datos móviles y sin iniciar sesión."],
+  ],
+  "readable-password": [
+    ["One key looks like another","If the display makes 5 and S look alike, check the selected key before confirming. Some similar pairs may remain.","Use a unique password and hide the on-screen preview when others are nearby."],
+    ["Deux touches qui se ressemblent","Si le 5 ressemble au S à l’écran, vérifiez la touche avant de valider. Certaines paires restent difficiles à distinguer.","Utilisez un mot de passe unique et masquez l’aperçu en présence d’autres personnes."],
+    ["Dos teclas parecidas","Si el 5 se parece a la S en pantalla, comprueba la tecla antes de confirmar. Algunos pares pueden seguir pareciéndose.","Usa una contraseña única y oculta la vista previa si hay otras personas cerca."],
+  ],
+  "reading-time": [
+    ["A 900-word lesson","At 180 words per minute, reading takes five minutes. Two exercises of four minutes each bring the estimate to 13 minutes.","Ask a beginner to try the lesson and revise the estimate using their actual time."],
+    ["Un cours de 900 mots","À 180 mots par minute, la lecture dure cinq minutes. Deux exercices de quatre minutes chacun portent le total à 13 minutes.","Demandez à un débutant de suivre le cours et ajustez la durée selon son expérience."],
+    ["Una lección de 900 palabras","A 180 palabras por minuto, la lectura dura cinco minutos. Dos ejercicios de cuatro minutos cada uno elevan el total a 13 minutos.","Pide a un principiante que complete la lección y ajusta la estimación según su tiempo real."],
+  ],
+  "bilingual-abstract": [
+    ["A limit of 250 words per language","An English version of 238 words leaves room. A Spanish version of 262 needs at least 12 words removed even if the combined total fits.","Check the submission portal’s count because hyphenated words may be treated differently."],
+    ["Une limite de 250 mots par langue","Avec 238 mots en anglais, il reste de la place. À 262 mots en espagnol, retirez au moins 12 mots même si le total des deux versions convient.","Contrôlez le décompte du portail car les mots avec trait d’union peuvent être comptés différemment."],
+    ["Un máximo de 250 palabras por idioma","Con 238 palabras en inglés queda margen. Con 262 en español debes quitar al menos 12 aunque la suma de las dos versiones encaje.","Revisa el recuento del portal porque puede contar de otra forma las palabras con guion."],
+  ],
+  "study-cards-pdf": [
+    ["Eight vocabulary cards","Eight pairs make 16 images. If you have 12 pairs, split them into two sets of six to stay below 20 images per file.","Keep each batch under 25 MB and check that every even page answers the previous question."],
+    ["Huit fiches de vocabulaire","Huit paires donnent 16 images. Pour 12 paires, faites deux lots de six afin de rester sous 20 images par fichier.","Limitez chaque lot à moins de 25 Mo et vérifiez que chaque page paire répond à la question précédente."],
+    ["Ocho fichas de vocabulario","Ocho parejas suman 16 imágenes. Si tienes 12 parejas, crea dos lotes de seis para mantener cada archivo por debajo de 20 imágenes.","Mantén cada lote por debajo de 25 MB y comprueba que cada página par responde a la pregunta anterior."],
+  ],
+  "chapter-order": [
+    ["A workbook in three parts","A two-page introduction followed by chapters of seven and five pages puts their starts at pages 3 and 10. A third chapter starts at 15.","Jump to each start in the merged file. Recalculate if the contents page grows."],
+    ["Un cahier en trois parties","Après deux pages d’introduction, des chapitres de sept et cinq pages commencent aux pages 3 et 10. Le troisième commence à la page 15.","Ouvrez chaque début dans le fichier fusionné. Refaites le calcul si le sommaire s’allonge."],
+    ["Un cuaderno en tres partes","Tras dos páginas de introducción, los capítulos de siete y cinco páginas empiezan en las páginas 3 y 10. El tercero empieza en la 15.","Abre cada inicio en el archivo combinado. Repite el cálculo si el índice ocupa más páginas."],
+  ],
+  "print-width": [
+    ["A 15 cm print at 300 ppi","15 divided by 2.54 times 300 gives about 1771.65 pixels. Use at least 1772 pixels across.","Check the height too. Enlarging a small original cannot recover missing detail."],
+    ["Un tirage de 15 cm à 300 pixels par pouce","15 divisé par 2,54 puis multiplié par 300 donne environ 1 771,65 pixels. Prévoyez au moins 1 772 pixels de large.","Vérifiez aussi la hauteur. Agrandir un petit original ne restaure pas les détails manquants."],
+    ["Una copia de 15 cm a 300 píxeles por pulgada","15 dividido entre 2,54 y multiplicado por 300 da unos 1771,65 píxeles. Usa al menos 1772 píxeles de ancho.","Comprueba también la altura. Ampliar un original pequeño no recupera los detalles perdidos."],
+  ],
 };

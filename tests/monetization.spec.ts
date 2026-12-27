@@ -1,10 +1,13 @@
+import { practical } from "../src/practical";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { examples } from "../src/examples";
 
 for (const [lang, prefix] of ["", "fr/", "es/"].entries()) {
   test("Guide examples " + (prefix || "en"), () => {
-    expect(Object.keys(examples)).toHaveLength(11);
+    const slugs = practical.map(([slug]) => slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    expect(Object.keys(examples).sort()).toEqual([...slugs].sort());
     for (const [slug, translations] of Object.entries(examples)) {
       const html = readFileSync(`dist/${prefix}guides/${slug}/index.html`, "utf8");
       expect(html).toContain(translations[lang][0]);
