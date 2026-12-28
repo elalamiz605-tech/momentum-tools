@@ -102,3 +102,25 @@ devront être adaptées avant la diffusion. Contrôler le refus, le retrait, la 
 la liste des partenaires et les requêtes en anglais, français et espagnol.
 Ne pas élargir la CSP avant de connaître les origines requises. Les tests de
 tests/ad-privacy.spec.ts simulent les interfaces TCF et Google, sans accès AdSense.
+
+### Essai isolé de la balise de confidentialité
+
+La compilation normale n’inclut aucun chargeur Google de publicité ou de
+messagerie. Le test Playwright cmp-preview intercepte la requête de messagerie
+et simule le dialogue et une panne réseau, sans joindre Google.
+
+Après vérification de la balise Privacy & messaging fournie par Google pour
+ce compte, exécuter npm run build puis définir CMP_PREVIEW_TAG avec la valeur
+exacte de son attribut src et lancer node scripts/cmp-preview.mjs. Le script
+refuse les autres domaines, balises AdSense, comptes et paramètres inconnus.
+Si Google fournit un autre format, vérifier la documentation avant toute adaptation.
+
+Le dossier distinct cmp-preview contient trois copies du guide qr-print-test
+(anglais, français, espagnol) et les ressources statiques. Il est réservé à
+un hébergement de test autorisé et protégé, compatible avec les règles _headers.
+Ne pas remplacer dist. Les autres pages ne font pas partie de cette exportation.
+Quand cet aperçu est servi avec une balise réelle, son ouverture contacte Google.
+La CSP proposée autorise uniquement fundingchoicesmessages.google.com en plus
+des origines existantes. Relever les erreurs du navigateur avant tout ajout.
+Le message publié doit cibler le domaine de test pour vérifier réellement le
+dialogue, les traductions, le refus et le retrait. Ne pas activer les annonces.

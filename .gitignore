@@ -7,3 +7,4 @@ playwright-report/
 .indexnow.json
 .indexnow.tmp
 __pycache__/
+/cmp-preview/
