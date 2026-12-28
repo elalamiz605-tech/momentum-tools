@@ -43,6 +43,9 @@ const [settings, notice, yes, no, details, policy] = [
   <button id="manage" aria-expanded="false" aria-controls="choices">
     {settings}
   </button>
+  <button id="ad-settings" hidden>
+    {["Advertising choices", "Choix publicitaires", "Preferencias de publicidad"][l]}
+  </button>
   <div id="choices" hidden>
     <p>{notice} <a href={path(l, cookieId)}>{["Cookie policy","Politique de cookies","Política de cookies"][l]}</a> · <a href={path(l,7)}>{policy}</a></p>
     <details>

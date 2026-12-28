@@ -1,3 +1,4 @@
+import { coordinatePrivacy } from "./ad-privacy";
 const id = "G-YDRHS356JV",
   key = "momentum.analytics.v1",
   seconds = 180 * 86400;
@@ -134,7 +135,7 @@ function sync() {
       localStorage.removeItem(key);
     } catch {}
   }
-  openSettings(!valid);
+  openSettings(!valid && privacy.autoPrompt());
   if (valid) timer = window.setTimeout(sync, Math.min(left, 2e9));
   if (valid && choice) start(left);
   else stop();
@@ -153,7 +154,9 @@ function save(choice: boolean) {
   sync();
   manage.focus({ preventScroll: true });
 }
+const privacy = coordinatePrivacy(() => openSettings(false), sync);
 manage.onclick = () => {
+  if (!privacy.canOpen()) return;
   openSettings(true);
   get("deny").focus();
 };

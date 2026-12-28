@@ -84,3 +84,21 @@ Dans Actions → IndexNow, vérifier les nombres d’ajouts, modifications et su
 Après `npm run build`, lancer `python3 -m unittest discover -s tests -p test_indexnow.py` pour les simulations hors ligne. La commande `python3 scripts/indexnow.py` consulte la production sans soumettre ni écrire d’état.
 
 Avant activation, confirmer la propriété du compte AdSense du domaine principal. Vérifier les durées GA4 et les garanties de transfert des prestataires. Intégrer une CMP certifiée Google compatible TCF pour les régions concernées et tester séparément chaque finalité. Un accord statistique ne vaut jamais accord publicitaire. Pour toute affiliation, indiquer la commission potentielle avant le lien et utiliser `rel="sponsored"`.
+
+### Préparation du message européen de Google
+
+Le module src/ad-privacy.ts coordonne les interfaces si une CMP est déjà présente.
+Il ne charge aucun fournisseur. La publicité reste refusée dans Consent Mode.
+Sans CMP, le parcours Analytics reste identique. Pour éviter deux invitations,
+le futur chargeur devra installer le relais TCF avant le démarrage du module
+Analytics. Quand la CMP s’applique, le visiteur peut toujours choisir Analytics
+séparément depuis les réglages du pied de page, une fois le dialogue Google fermé.
+Le bouton publicitaire utilise googlefc.showRevocationMessage quand disponible.
+
+Avant de publier le brouillon, tester le vrai message sur un environnement autorisé
+avec un seul gestionnaire des signaux publicitaires. Ne pas déléguer analytics_storage
+à la CMP. Les mises à jour GA4 imposent encore les trois refus publicitaires et
+devront être adaptées avant la diffusion. Contrôler le refus, le retrait, la réouverture,
+la liste des partenaires et les requêtes en anglais, français et espagnol.
+Ne pas élargir la CSP avant de connaître les origines requises. Les tests de
+tests/ad-privacy.spec.ts simulent les interfaces TCF et Google, sans accès AdSense.
