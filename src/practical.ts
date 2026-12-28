@@ -316,4 +316,304 @@ export const practical: Guide[] = [
       "Abre el DOCX junto al PDF. Si las fechas han quedado agrupadas al final, coloca cada periodo junto al puesto correspondiente. Por ejemplo, escribe «Auxiliar de tienda · Madrid · marzo de 2023 a junio de 2025» en una línea y añade las tareas debajo. Comprueba el teléfono, el correo y las tildes de tus apellidos. Guarda una copia en el formato que pide la oferta y ábrela antes de adjuntarla.",
     ],
   ],
+  [
+    "transparent-logo",
+    [
+      2
+    ],
+    [
+      "Keep a logo transparent when converting to PNG",
+      "Check the edges of a WebP logo before placing it on a dark background.",
+      "Inspect the source",
+      "Open the original against two background colours. A white rectangle that stays white may already be part of the image.",
+      "Choose PNG",
+      "Convert the original directly to PNG. An intermediate JPG discards transparency and converting it back cannot restore missing pixels."
+    ],
+    [
+      "Convertir un logo WebP en PNG transparent",
+      "Vérifiez les contours du logo avant de le poser sur un fond sombre.",
+      "Examiner la source",
+      "Affichez le logo sur deux fonds de couleurs différentes. Un rectangle qui reste blanc fait peut-être déjà partie de l’image.",
+      "Choisir le PNG",
+      "Convertissez directement le fichier source en PNG. Un passage par le JPG supprime la transparence et le retour au PNG ne la rétablit pas."
+    ],
+    [
+      "Convertir un logo WebP a PNG transparente",
+      "Revisa los bordes antes de colocar el logotipo sobre un fondo oscuro.",
+      "Examinar el original",
+      "Coloca el logo sobre dos fondos de distinto color. Si el rectángulo blanco no cambia, puede formar parte de la imagen.",
+      "Elegir PNG",
+      "Convierte el original directamente a PNG. Pasar por JPG elimina la transparencia y volver a PNG no recupera los píxeles perdidos."
+    ]
+  ],
+  [
+    "retina-banner",
+    [
+      9
+    ],
+    [
+      "Resize a banner for a high-density screen",
+      "Calculate the image width for a banner displayed at twice the pixel density.",
+      "Measure the layout",
+      "Find the widest space the banner actually occupies in the page layout. Use its width in CSS pixels, not the full width of the screen.",
+      "Prepare two sizes",
+      "Export each size from the original. Doubling a small file creates extra pixels without adding detail. Use a larger source if possible."
+    ],
+    [
+      "Redimensionner une bannière pour un écran haute densité",
+      "Calculez la largeur utile pour une bannière affichée en double densité.",
+      "Mesurer la zone",
+      "Relevez la largeur maximale occupée par la bannière dans la mise en page, en pixels CSS. La largeur de l’écran entier peut être très différente.",
+      "Préparer deux tailles",
+      "Exportez chaque taille depuis la source. Agrandir un petit fichier ne recrée pas les détails absents. Préférez un original plus grand."
+    ],
+    [
+      "Redimensionar un banner para pantallas de alta densidad",
+      "Calcula el ancho de una imagen para mostrarla con doble densidad.",
+      "Medir el espacio",
+      "Averigua el ancho máximo que ocupa el banner en el diseño, en píxeles CSS. Puede ser mucho menor que el ancho de la pantalla.",
+      "Preparar dos tamaños",
+      "Exporta cada tamaño desde el original. Ampliar una imagen pequeña añade píxeles sin recuperar detalles. Busca una fuente de mayor tamaño."
+    ]
+  ],
+  [
+    "email-photo-budget",
+    [
+      1
+    ],
+    [
+      "Compress several photos for one email",
+      "Divide an attachment limit across photos while leaving room for email encoding.",
+      "Read the limit",
+      "Check whether the provider limits the entire message or just the attachments. Base64 encoding alone adds roughly a third to the original size.",
+      "Set individual targets",
+      "Work on copies one at a time. Give more space to images containing small labels and less to simple backgrounds."
+    ],
+    [
+      "Compresser plusieurs photos pour un seul e-mail",
+      "Répartissez la limite du message entre les photos en gardant une marge pour l’encodage.",
+      "Lire la limite",
+      "Vérifiez si la limite porte sur le message entier ou sur les pièces jointes. Le seul encodage Base64 augmente le poids d’environ un tiers.",
+      "Fixer les cibles",
+      "Traitez les copies une par une. Réservez davantage de place aux photos avec de petites inscriptions et réduisez celles aux fonds simples."
+    ],
+    [
+      "Comprimir varias fotos para enviarlas por correo",
+      "Reparte el límite de tamaño entre las fotos y reserva espacio para la codificación.",
+      "Consultar el límite",
+      "Comprueba si se aplica al mensaje entero o solo a los adjuntos. La codificación Base64 por sí sola aumenta el tamaño en torno a un tercio.",
+      "Fijar objetivos por foto",
+      "Trabaja con copias de una en una. Dedica más espacio a fotos con etiquetas pequeñas y menos a las de fondo sencillo."
+    ]
+  ],
+  [
+    "qr-print-test",
+    [
+      3
+    ],
+    [
+      "Test a menu QR code before printing",
+      "Find a size that works at the table under real lighting.",
+      "Leave a clear border",
+      "Keep a blank strip at least four small QR squares wide on every side. Place captions outside it.",
+      "Print at actual size",
+      "Disable fit-to-page scaling. Scan the proof from a seated position under a lamp and beside a window."
+    ],
+    [
+      "Tester un QR code de menu avant impression",
+      "Choisissez une taille lisible à table dans les conditions réelles.",
+      "Préserver la marge",
+      "Gardez une zone vierge large d’au moins quatre petits carrés du code sur chaque côté. Placez la légende au-delà.",
+      "Imprimer à taille réelle",
+      "Désactivez l’ajustement à la page. Scannez l’épreuve depuis une chaise sous une lampe puis près d’une fenêtre."
+    ],
+    [
+      "Probar un QR de menú antes de imprimirlo",
+      "Elige un tamaño que se lea desde la mesa con la iluminación real.",
+      "Respetar el margen",
+      "Deja una franja vacía de al menos cuatro cuadrados pequeños del código por cada lado. Coloca el texto fuera.",
+      "Imprimir a tamaño real",
+      "Desactiva el ajuste a la página. Escanea la prueba desde la silla bajo una lámpara y junto a una ventana."
+    ]
+  ],
+  [
+    "readable-password",
+    [
+      4
+    ],
+    [
+      "Generate a password for typing with a TV remote",
+      "Avoid confusing letters and digits when pasting is unavailable.",
+      "Check the keyboard",
+      "Open the TV keyboard and locate the symbol menu. Note the service’s length and character requirements.",
+      "Reduce typing errors",
+      "Exclude ambiguous characters in the generator. Keep at least 16 random characters where allowed and save the result in a password manager."
+    ],
+    [
+      "Créer un mot de passe à saisir sur une télévision",
+      "Évitez les confusions entre lettres et chiffres avec une télécommande.",
+      "Examiner le clavier",
+      "Repérez les symboles sur le clavier du téléviseur et consultez les exigences de longueur et de caractères du service.",
+      "Limiter les erreurs",
+      "Excluez les caractères ambigus du générateur. Gardez au moins 16 caractères aléatoires si possible et enregistrez le résultat dans un gestionnaire de mots de passe."
+    ],
+    [
+      "Crear una contraseña para escribir con el mando de la TV",
+      "Evita confundir letras y cifras cuando no puedes pegar la clave.",
+      "Revisar el teclado",
+      "Localiza los símbolos en el teclado del televisor y consulta los requisitos de longitud y caracteres del servicio.",
+      "Reducir los errores",
+      "Excluye los caracteres ambiguos en el generador. Conserva al menos 16 caracteres aleatorios si es posible y guarda el resultado en un gestor de contraseñas."
+    ]
+  ],
+  [
+    "reading-time",
+    [
+      5
+    ],
+    [
+      "Estimate reading time for a tutorial",
+      "Allow extra time for exercises and code samples.",
+      "Count the prose",
+      "Copy the instructions without menus or code blocks into the word counter. Divide the count by your measured words per minute.",
+      "Time the practical steps",
+      "Run each exercise from scratch. Add setup, downloads and troubleshooting separately."
+    ],
+    [
+      "Estimer le temps de lecture d’un tutoriel",
+      "Prévoyez du temps pour les exercices et les exemples de code.",
+      "Compter le texte",
+      "Collez les consignes sans menus ni blocs de code dans le compteur. Divisez le total par le nombre de mots que vous lisez par minute.",
+      "Chronométrer les manipulations",
+      "Refaites chaque exercice depuis le début. Ajoutez séparément le temps d’installation, de téléchargement et de dépannage."
+    ],
+    [
+      "Calcular el tiempo de lectura de un tutorial",
+      "Reserva tiempo para los ejercicios y los ejemplos de código.",
+      "Contar el texto",
+      "Pega las instrucciones sin menús ni bloques de código en el contador. Divide el total entre las palabras que lees por minuto.",
+      "Cronometrar la práctica",
+      "Repite cada ejercicio desde cero. Suma por separado la instalación, las descargas y la resolución de problemas."
+    ]
+  ],
+  [
+    "bilingual-abstract",
+    [
+      5
+    ],
+    [
+      "Check a bilingual abstract against a word limit",
+      "Count each language separately before submitting a conference proposal.",
+      "Identify the fields",
+      "Check whether headings and keywords count. Copy only the text that belongs in the abstract field.",
+      "Compare both versions",
+      "Count each translation afresh. Shorten repeated background information first and preserve the main result."
+    ],
+    [
+      "Vérifier la longueur d’un résumé bilingue",
+      "Comptez chaque langue séparément avant de soumettre une proposition de conférence.",
+      "Repérer les champs",
+      "Vérifiez si les titres et les mots-clés comptent. Copiez uniquement le texte destiné au champ du résumé.",
+      "Comparer les versions",
+      "Comptez chaque traduction. Réduisez d’abord les rappels de contexte et préservez le résultat principal."
+    ],
+    [
+      "Comprobar el límite de palabras de un resumen bilingüe",
+      "Cuenta cada idioma por separado antes de enviar una propuesta a un congreso.",
+      "Identificar los campos",
+      "Comprueba si cuentan los títulos y las palabras clave. Copia solo el texto destinado al campo del resumen.",
+      "Comparar las versiones",
+      "Cuenta cada traducción. Recorta primero el contexto repetido y conserva el resultado principal."
+    ]
+  ],
+  [
+    "study-cards-pdf",
+    [
+      19
+    ],
+    [
+      "Turn photos of study cards into a quiz PDF",
+      "Show each question before its answer on a separate page.",
+      "Photograph both sides",
+      "Keep the phone upright and shoot each question followed by the answer. Crop out neighbouring cards.",
+      "Arrange the images",
+      "Add JPG or PNG files in pairs. Each image gets its own A4 page. Use single-page viewing to hide the next answer."
+    ],
+    [
+      "Transformer des fiches de révision en quiz PDF",
+      "Affichez chaque question avant sa réponse sur une page séparée.",
+      "Photographier les deux faces",
+      "Gardez le téléphone vertical et photographiez chaque question puis sa réponse. Recadrez pour masquer les fiches voisines.",
+      "Classer les images",
+      "Ajoutez les JPG ou PNG par paires. Chaque image occupe une page A4. Utilisez l’affichage page par page pour cacher la réponse suivante."
+    ],
+    [
+      "Crear un cuestionario PDF con fotos de fichas",
+      "Muestra cada pregunta antes de su respuesta en una página aparte.",
+      "Fotografiar ambas caras",
+      "Mantén el móvil vertical y fotografía cada pregunta seguida de su respuesta. Recorta las fichas vecinas.",
+      "Ordenar las imágenes",
+      "Añade los JPG o PNG por parejas. Cada imagen ocupa una página A4. Usa la vista de página única para ocultar la respuesta siguiente."
+    ]
+  ],
+  [
+    "chapter-order",
+    [
+      18
+    ],
+    [
+      "Calculate chapter starts before merging PDFs",
+      "Build an accurate table of contents for a collection of chapters.",
+      "Make a page count sheet",
+      "Count covers, blank pages and the contents page itself. Use the viewer’s page positions even if printed numbering restarts.",
+      "Find each starting page",
+      "Add one to the total number of preceding pages. Arrange the PDFs in that order and merge a test copy."
+    ],
+    [
+      "Calculer le début des chapitres avant de fusionner des PDF",
+      "Préparez un sommaire précis pour un recueil de chapitres.",
+      "Relever les longueurs",
+      "Comptez les couvertures, les pages blanches et le sommaire lui-même. Utilisez la position dans le lecteur même si la numérotation imprimée redémarre.",
+      "Repérer chaque début",
+      "Ajoutez un au total des pages précédentes. Classez les PDF dans cet ordre et fusionnez une copie de test."
+    ],
+    [
+      "Calcular el inicio de cada capítulo al unir PDF",
+      "Prepara un índice preciso para una colección de capítulos.",
+      "Anotar las extensiones",
+      "Cuenta portadas, páginas en blanco y el propio índice. Usa la posición del visor aunque se reinicie la numeración impresa.",
+      "Localizar cada inicio",
+      "Suma uno al total de páginas anteriores. Ordena así los PDF y combina una copia de prueba."
+    ]
+  ],
+  [
+    "print-width",
+    [
+      9
+    ],
+    [
+      "Choose a pixel width for a printed photo",
+      "Translate a print shop’s resolution requirement into pixels.",
+      "Measure the final crop",
+      "Ask for the width including bleed and the required pixels per inch. Crop the original to the right proportions first.",
+      "Calculate the target",
+      "Divide centimetres by 2.54 and multiply by the requested resolution. Round up. Reduce a larger copy only if needed."
+    ],
+    [
+      "Choisir la largeur en pixels d’une photo à imprimer",
+      "Convertissez la résolution demandée par l’imprimeur en dimensions utiles.",
+      "Mesurer le format final",
+      "Demandez la largeur avec fond perdu et la résolution en pixels par pouce. Recadrez d’abord l’original aux bonnes proportions.",
+      "Calculer la largeur",
+      "Divisez les centimètres par 2,54 puis multipliez par la résolution demandée. Arrondissez au supérieur. Réduisez une copie seulement si nécessaire."
+    ],
+    [
+      "Elegir el ancho en píxeles de una foto para imprimir",
+      "Convierte la resolución que pide la imprenta en dimensiones útiles.",
+      "Medir el formato final",
+      "Pregunta por el ancho con sangrado y la resolución en píxeles por pulgada. Recorta primero el original con las proporciones correctas.",
+      "Calcular el ancho",
+      "Divide los centímetros entre 2,54 y multiplica por la resolución solicitada. Redondea hacia arriba. Reduce una copia solo si hace falta."
+    ]
+  ],
 ];
