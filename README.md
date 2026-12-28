@@ -84,3 +84,43 @@ Dans Actions → IndexNow, vérifier les nombres d’ajouts, modifications et su
 Après `npm run build`, lancer `python3 -m unittest discover -s tests -p test_indexnow.py` pour les simulations hors ligne. La commande `python3 scripts/indexnow.py` consulte la production sans soumettre ni écrire d’état.
 
 Avant activation, confirmer la propriété du compte AdSense du domaine principal. Vérifier les durées GA4 et les garanties de transfert des prestataires. Intégrer une CMP certifiée Google compatible TCF pour les régions concernées et tester séparément chaque finalité. Un accord statistique ne vaut jamais accord publicitaire. Pour toute affiliation, indiquer la commission potentielle avant le lien et utiliser `rel="sponsored"`.
+
+### Préparation du message européen de Google
+
+Le module src/ad-privacy.ts coordonne les interfaces si une CMP est déjà présente.
+Il ne charge aucun fournisseur. La publicité reste refusée dans Consent Mode.
+Sans CMP, le parcours Analytics reste identique. Pour éviter deux invitations,
+le futur chargeur devra installer le relais TCF avant le démarrage du module
+Analytics. Quand la CMP s’applique, le visiteur peut toujours choisir Analytics
+séparément depuis les réglages du pied de page, une fois le dialogue Google fermé.
+Le bouton publicitaire utilise googlefc.showRevocationMessage quand disponible.
+
+Avant de publier le brouillon, tester le vrai message sur un environnement autorisé
+avec un seul gestionnaire des signaux publicitaires. Ne pas déléguer analytics_storage
+à la CMP. Les mises à jour GA4 imposent encore les trois refus publicitaires et
+devront être adaptées avant la diffusion. Contrôler le refus, le retrait, la réouverture,
+la liste des partenaires et les requêtes en anglais, français et espagnol.
+Ne pas élargir la CSP avant de connaître les origines requises. Les tests de
+tests/ad-privacy.spec.ts simulent les interfaces TCF et Google, sans accès AdSense.
+
+### Essai isolé de la balise de confidentialité
+
+La compilation normale n’inclut aucun chargeur Google de publicité ou de
+messagerie. Le test Playwright cmp-preview intercepte la requête de messagerie
+et simule le dialogue et une panne réseau, sans joindre Google.
+
+Après vérification de la balise Privacy & messaging fournie par Google pour
+ce compte, exécuter npm run build puis définir CMP_PREVIEW_TAG avec la valeur
+exacte de son attribut src et lancer node scripts/cmp-preview.mjs. Le script
+refuse les autres domaines, balises AdSense, comptes et paramètres inconnus.
+Si Google fournit un autre format, vérifier la documentation avant toute adaptation.
+
+Le dossier distinct cmp-preview contient trois copies du guide qr-print-test
+(anglais, français, espagnol) et les ressources statiques. Il est réservé à
+un hébergement de test autorisé et protégé, compatible avec les règles _headers.
+Ne pas remplacer dist. Les autres pages ne font pas partie de cette exportation.
+Quand cet aperçu est servi avec une balise réelle, son ouverture contacte Google.
+La CSP proposée autorise uniquement fundingchoicesmessages.google.com en plus
+des origines existantes. Relever les erreurs du navigateur avant tout ajout.
+Le message publié doit cibler le domaine de test pour vérifier réellement le
+dialogue, les traductions, le refus et le retrait. Ne pas activer les annonces.
