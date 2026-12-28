@@ -172,6 +172,11 @@ pages[1] = [
 // image-converter
 pages[2] = [
   [
+    ["Why does my logo have a white box around it?", "JPG replaces transparent pixels with white. Open the original transparent file again, export a PNG and place it on a dark background to check the edges. Converting the white JPG back to PNG cannot restore transparency."],
+    ["Pourquoi mon logo a-t-il un fond blanc ?", "Le JPG remplace les pixels transparents par du blanc. Reprenez le fichier transparent d’origine, exportez-le en PNG et vérifiez les contours sur un fond sombre. Reconvertir le JPG en PNG ne rétablit pas la transparence."],
+    ["¿Por qué aparece un fondo blanco en mi logotipo?", "El JPG sustituye los píxeles transparentes por blanco. Abre de nuevo el original transparente, expórtalo en PNG y revisa los bordes sobre un fondo oscuro. Volver a convertir el JPG a PNG no recupera la transparencia."],
+  ],
+  [
     [
       "Choose the destination first",
       "For an application that accepts photos only, select JPG. For a transparent signature choose PNG. For an illustrated website try WebP and compare it with the original on the page background. Drop the file, choose the output, then wait for the format shown beside the measured size to change before downloading.",
@@ -690,6 +695,11 @@ pages[8] = [
 // resize-image
 pages[9] = [
   [
+    ["Need a 600 × 600 photo?", "A 1200 × 900 photo becomes 600 × 450 at a width of 600 pixels. For a square result, crop a copy to 900 × 900 in your photo editor first. Then set the width here to 600 and check both dimensions before downloading."],
+    ["Comment obtenir une photo de 600 × 600 pixels ?", "Une photo de 1200 × 900 pixels passe à 600 × 450 si vous réglez la largeur sur 600. Pour obtenir un carré, recadrez d’abord une copie en 900 × 900 dans votre éditeur photo. Réglez ensuite la largeur ici sur 600 et vérifiez les deux dimensions avant le téléchargement."],
+    ["¿Necesitas una foto de 600 × 600 píxeles?", "Una foto de 1200 × 900 queda en 600 × 450 al elegir un ancho de 600. Para obtener un cuadrado, recorta primero una copia a 900 × 900 en tu editor de fotos. Después, fija aquí el ancho en 600 y comprueba ambas dimensiones antes de descargarla."],
+  ],
+  [
     [
       "Plan the width",
       "For a picture displayed at 600 CSS pixels, try 1200 pixels for a high density display if the source is large enough. Enter the width, choose an export format and read the output dimensions. A 1600 × 900 original set to 800 becomes 800 × 450.",
@@ -893,6 +903,11 @@ pages[10] = [
 
 // guides/image-formats
 pages[11] = [
+  [
+    ["One product, three files", "For a shop listing, try JPG for the product photo, PNG for the size chart with small lettering and WebP for the website preview if the shop accepts it. Check the smallest size label on a phone before publishing."],
+    ["Un produit, trois fichiers", "Pour une boutique, essayez le JPG pour la photo du produit, le PNG pour le tableau des tailles en petits caractères et le WebP pour la vignette si la plateforme l’accepte. Vérifiez sur téléphone que la plus petite taille reste lisible."],
+    ["Un producto, tres archivos", "Prueba JPG para la foto del producto, PNG para la tabla de tallas con letra pequeña y WebP para la miniatura si la tienda lo admite. Antes de publicar, comprueba en el móvil que se lea la talla más pequeña."],
+  ],
   [
     [
       "Begin with the hardest detail",
@@ -1495,6 +1510,11 @@ pages[18] = [
 ];
 pages[19] = [
   [
+    ["How do I put both sides of a document in one PDF?", "Save the front and back as separate images. Put the front first and the back second. Open the exported PDF and check that it has two pages, that both are upright and that all four corners are visible on each page."],
+    ["Comment réunir le recto et le verso dans un PDF ?", "Préparez une image par face. Placez le recto en premier et le verso en second. Ouvrez le PDF obtenu et vérifiez que les deux pages sont à l’endroit et que les quatre coins du document sont visibles sur chaque page."],
+    ["¿Cómo guardar el anverso y el reverso en un solo PDF?", "Prepara una imagen por cada cara. Coloca primero el anverso y después el reverso. Abre el PDF y comprueba que tenga dos páginas, que ambas estén bien orientadas y que se vean las cuatro esquinas en cada una."],
+  ],
+  [
     [
       "Prepare a readable scan",
       "Crop the table around a receipt before selecting it. Each photo fits a portrait or landscape A4 sheet with white margins. Transparent areas become white. Photos are encoded as JPEG at up to 2400 pixels on the longest side. Check small print at full size.",
@@ -1559,6 +1579,11 @@ pages[21] = [
     ["Can I convert a scan?", "Try copying a line from the PDF first. Image-only scans need optical character recognition (OCR). This tool extracts text only. Check column order, line breaks and figures against the original."],
     ["Et pour un document scanné ?", "Essayez de copier une ligne du PDF. Un scan sans texte nécessite une reconnaissance optique de caractères (OCR). Cet outil extrait uniquement le texte. Vérifiez les colonnes, les retours à la ligne et les chiffres."],
     ["¿Se puede convertir un PDF escaneado?", "Prueba a copiar una línea del PDF. Si solo contiene imágenes, primero necesitarás reconocimiento óptico de caracteres (OCR). El conversor extrae solo el texto. Comprueba los importes, el orden de las columnas y los saltos de línea con el original."],
+  ],
+  [
+    ["Why is a page missing from my Word file?", "A three-page PDF can contain two typed pages and a scanned certificate in the middle. If the converter flags page 2, the DOCX may still download with text from pages 1 and 3. Check page 2 in the original. If it is blank, continue. If it contains a certificate, keep the original PDF as proof and use OCR if you need to edit its text."],
+    ["Pourquoi manque-t-il une page dans Word ?", "Prenons un PDF de trois pages avec une attestation scannée au milieu. Si le convertisseur signale la page 2, vous pouvez quand même obtenir un DOCX avec le texte des pages 1 et 3. Ouvrez la page 2 du PDF. Si elle est blanche, vous pouvez continuer. Si elle contient l’attestation, gardez le PDF original comme justificatif et utilisez un outil OCR pour en modifier le texte."],
+    ["¿Por qué falta una página en Word?", "Un PDF de tres páginas puede incluir un certificado escaneado en la segunda. Si el conversor avisa de que ha omitido la página 2, aún puedes obtener un DOCX con el texto de las páginas 1 y 3. Revisa la segunda página del PDF. Si está en blanco, continúa. Si contiene el certificado, conserva el PDF original como justificante y usa una herramienta de OCR si necesitas editar el texto."],
   ],
 ];
 
