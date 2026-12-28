@@ -12,9 +12,9 @@ export const toolMetadata: Record<string, Record<string, Metadata>> = {
     es: ["Convertir imágenes entre WebP, JPG y PNG","Convierte una foto WebP a JPG para un formulario o una imagen PNG a WebP para tu web. El archivo se procesa en tu navegador."],
   },
   "qr-code-generator": {
-    en: ["Free QR code generator for Wi-Fi and links","Create a static QR code for guest Wi-Fi, a URL or text. Download a PNG for your screen or an SVG for print without signing up."],
-    fr: ["Générateur gratuit de QR codes Wi-Fi et liens","Créez un QR code statique pour votre Wi-Fi invité, un lien ou du texte. Téléchargez le PNG pour un écran ou le SVG pour l’impression."],
-    es: ["Generador de códigos QR gratis para WiFi y URL","Crea un código QR estático para tu red WiFi de invitados, un enlace o un texto. Descárgalo en PNG o SVG para imprimirlo sin registrarte."],
+    en: ["Free QR code generator for Wi-Fi, links and vCards","Create a static QR code for a contact, guest Wi-Fi, a URL or text. Download a PNG for your screen or an SVG for print without signing up."],
+    fr: ["Générateur gratuit de QR codes Wi-Fi, liens et vCards","Créez un QR code statique pour une fiche contact, le Wi-Fi, un lien ou du texte. Téléchargez le PNG pour un écran ou le SVG pour l’impression."],
+    es: ["Generador de códigos QR gratis para WiFi, URL y vCard","Crea un código QR estático para un contacto, tu WiFi, un enlace o un texto. Descárgalo en PNG o SVG para imprimirlo sin registrarte."],
   },
   "password-generator": {
     en: ["Random password generator with custom rules","Choose a length and character types to match a site's password rules. Generate and copy a random password directly in your browser."],
@@ -27,9 +27,9 @@ export const toolMetadata: Record<string, Record<string, Metadata>> = {
     es: ["Contador de palabras y tiempo de lectura","Cuenta palabras y caracteres con o sin espacios. Ajusta la velocidad de lectura o el ritmo al hablar para estimar la duración de tu discurso."],
   },
   "resize-image": {
-    en: ["Resize an image in pixels online","Set the width and height of a JPG, PNG or WebP image in pixels. Keep the proportions when resizing a photo for an online form."],
-    fr: ["Redimensionner une image en pixels","Adaptez la largeur et la hauteur d’une photo JPG, PNG ou WebP aux dimensions d’un formulaire. Conservez les proportions pour éviter les déformations."],
-    es: ["Cambiar el tamaño de una imagen en píxeles","Ajusta el ancho y el alto de una foto JPG, PNG o WebP en píxeles. Mantén las proporciones para que la imagen no se deforme."],
+    en: ["Resize an image in pixels online","Set the width of a JPG, PNG or WebP photo in pixels. The height adjusts automatically. See how to prepare a square photo for a form."],
+    fr: ["Redimensionner une image en pixels","Choisissez la largeur en pixels de votre image JPG, PNG ou WebP. La hauteur s’ajuste automatiquement. Découvrez comment préparer une photo carrée."],
+    es: ["Cambiar el tamaño de una imagen en píxeles","Elige el ancho en píxeles de una imagen JPG, PNG o WebP. La altura se ajusta automáticamente. Aprende a preparar una foto cuadrada."],
   },
   "text-case": {
     en: ["Convert uppercase to lowercase and title case","Fix text typed with Caps Lock on. Switch between lowercase, uppercase and title case, then copy the result without retyping."],

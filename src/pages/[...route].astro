@@ -251,6 +251,32 @@ const schema = {
           </div>
           <h1>{n[i]}</h1>
           <p>{description(i, l)}</p>
+          {slugs[i] === "guides/three-minute-speech" && (
+            <section class="copy">
+              <h2>{t("Word count by speaking pace", "Nombre de mots selon le débit", "Número de palabras según el ritmo")}</h2>
+              <table class="w-full text-center tabular-nums">
+                <caption>{t("Words per minute, excluding breaks", "Mots par minute, hors pauses", "Palabras por minuto, sin pausas")}</caption>
+                <thead><tr>
+                  <th scope="col">{t("Time", "Durée", "Tiempo")}</th>
+                  {[110, 130, 150].map(rate => <th scope="col">{rate}</th>)}
+                </tr></thead>
+                <tbody>
+                  {[1, 2, 3, 5, 10].map(minutes => (
+                    <tr class:list={{ "font-bold": minutes === 3 }}>
+                      <th scope="row">{minutes} min</th>
+                      {[110, 130, 150].map(rate => <td>{minutes * rate}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p>{t(
+                "Already have a draft? At 150 words per minute, 450 words fill all three minutes. Cut 50 words to leave 20 seconds for a live demonstration.",
+                "Votre texte fait déjà 450 mots ? À 150 mots par minute, il occupe les trois minutes. Retirez 50 mots pour garder 20 secondes de démonstration.",
+                "¿Ya tienes 450 palabras? A 150 palabras por minuto ocuparás los tres minutos. Quita 50 palabras para reservar 20 segundos para una demostración."
+              )}</p>
+              <a href={path(l, slugs.indexOf("word-counter"))}>{t("Time my speech", "Estimer la durée de mon discours", "Calcular la duración de mi discurso")} →</a>
+            </section>
+          )}
           {isTool && <Panel i={i} l={l} />}
           <div class="copy">
             {i === 8 && (
