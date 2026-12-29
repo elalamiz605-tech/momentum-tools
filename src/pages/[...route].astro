@@ -64,9 +64,11 @@ if (isTool && (!metadata?.[0] || !metadata[1])) {
   throw new Error(`Missing SEO metadata for ${lang}/${slugs[i]}`);
 }
 const metaDescription = metadata?.[1] ?? description(i, l);
-const title = (metadata?.[0] ?? (i === 8
+const pageTitle = metadata?.[0] ?? (i === 8
   ? t("Contact support", "Contacter l’équipe", "Contactar con el equipo")
-  : n[i])) + " | Momentum Tools";
+  : n[i]);
+const brandedTitle = pageTitle + " | Momentum Tools";
+const title = brandedTitle.length < 70 ? brandedTitle : pageTitle;
 const url = new URL(path(l, i), Astro.site);
 const icons = [
   ImageDown,
