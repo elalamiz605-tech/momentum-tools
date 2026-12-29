@@ -274,7 +274,24 @@ const schema = {
                 "Votre texte fait déjà 450 mots ? À 150 mots par minute, il occupe les trois minutes. Retirez 50 mots pour garder 20 secondes de démonstration.",
                 "¿Ya tienes 450 palabras? A 150 palabras por minuto ocuparás los tres minutos. Quita 50 palabras para reservar 20 segundos para una demostración."
               )}</p>
+              <h3>{t("Will 500 words fit in 3 minutes?", "Peut-on dire 500 mots en 3 minutes ?", "¿Caben 500 palabras en 3 minutos?")}</h3>
+              <p>{t(
+                "You would need about 167 words per minute without breaks. If your rehearsal takes 4 minutes for 500 words, your pace is 125 words per minute. Keep 375 words for 3 minutes at that pace. Try cutting a second example before speeding up.",
+                "Il faudrait environ 167 mots par minute sans pause. Si vous mettez 4 minutes à lire 500 mots en répétition, votre débit est de 125 mots par minute. Gardez 375 mots pour tenir en 3 minutes à ce rythme. Essayez de supprimer un deuxième exemple avant d’accélérer.",
+                "Necesitarías unas 167 palabras por minuto sin pausas. Si tardas 4 minutos en leer 500 palabras durante el ensayo, tu ritmo es de 125 palabras por minuto. Conserva 375 palabras para hablar 3 minutos a ese ritmo. Prueba a eliminar un segundo ejemplo antes de acelerar."
+              )}</p>
               <a href={path(l, slugs.indexOf("word-counter"))}>{t("Time my speech", "Estimer la durée de mon discours", "Calcular la duración de mi discurso")} →</a>
+            </section>
+          )}
+          {slugs[i] === "guides/qr-business-card" && (
+            <section class="copy">
+              <h2>{t("Why does my QR code work on screen but fail on paper?", "Pourquoi mon QR code fonctionne-t-il à l’écran mais pas sur papier ?", "¿Por qué funciona mi código QR en pantalla pero falla en papel?")}</h2>
+              <p>{t(
+                "Print the same code at 20 mm and 30 mm wide on one sheet. Keep the white border on both. Scan each with the same phone in the same light. If only the larger one works, give the code more space on your card or shorten the contact details and test again.",
+                "Imprimez le même code en deux largeurs, 20 et 30 mm, sur une seule feuille. Conservez la bordure blanche des deux exemplaires. Scannez-les avec le même téléphone sous le même éclairage. Si seul le plus grand fonctionne, réservez plus de place au code ou raccourcissez la fiche de contact et refaites le test.",
+                "Imprime el mismo código con dos anchos, 20 y 30 mm, en una sola hoja. Conserva el borde blanco en ambos. Escanéalos con el mismo móvil y la misma luz. Si solo funciona el grande, deja más espacio para el código en la tarjeta o reduce los datos del contacto y repite la prueba."
+              )}</p>
+              <a href={path(l, slugs.indexOf("qr-code-generator"))}>{t("Create a test QR code", "Créer un QR code de test", "Crear un código QR de prueba")} →</a>
             </section>
           )}
           {isTool && <Panel i={i} l={l} />}
