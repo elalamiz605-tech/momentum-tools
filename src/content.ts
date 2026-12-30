@@ -506,8 +506,8 @@ pages[5] = [
       "Si la consigne indique 1500 caractères hors espaces, comparez le plafond au compteur correspondant. Le total ordinaire comprend les espaces et les retours à la ligne. Un emoji et ses modificateurs peuvent former une seule unité visible. Pour un rapport hors bibliographie, collez uniquement le corps du document. Conservez l’original dans votre éditeur. Le bouton de réinitialisation efface le texte de cette page et la copie transfère les chiffres sans le brouillon.",
     ],
     [
-      "Comprueba el límite de una entrega",
-      "Si la consigna indica 1500 caracteres sin espacios, compara ese recuento con el límite. El total normal incluye espacios y saltos de línea. Un emoji con modificadores puede formar una sola unidad visible. Para un informe sin bibliografía, pega solo el cuerpo del documento. Conserva el original en el editor. Restablecer borra el texto de esta página y copiar transfiere las cifras sin el borrador.",
+      "¿Cómo contar caracteres con y sin espacios?",
+      "Prueba con «Hola, Ana» sin las comillas. Son 2 palabras, 9 caracteres con espacios y 8 sin espacios. La coma cuenta en ambos casos. Si el formulario admite 1500 caracteres sin espacios y tienes 1512, elimina al menos 12 letras o signos. Quitar espacios no reduce esa cifra. El total normal incluye espacios y saltos de línea. Un emoji con modificadores puede formar una sola unidad visible. Para un informe sin bibliografía, pega solo el cuerpo del documento. Conserva el original en el editor. Restablecer borra el texto de esta página y copiar transfiere las cifras sin el borrador.",
     ],
   ],
   [

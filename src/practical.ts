@@ -124,12 +124,12 @@ export const practical: Guide[] = [
     "receipts-to-pdf",
     [19, 1],
     [
-      "Turn receipt photos into one PDF",
-      "Prepare a single expense report with one readable receipt per A4 page.",
+      "How to convert receipt photos to one PDF",
+      "Select your JPG or PNG receipt photos in Images to PDF, arrange them in expense order and download one PDF with each photo on its own A4 page.",
       "Photograph faded ink",
       "Flatten each receipt under indirect light. Tap the total to focus and keep all four corners visible. Crop excess background. For a long receipt, take overlapping photos with one repeated line for reference.",
       "Check the totals",
-      "Select the JPG or PNG files and use the arrows to match the expense list. Open the PDF and zoom in on the tax amount and date. Count a repeated line only once.",
+      "Select the JPG or PNG files and use the arrows to match the expense list. Open the PDF and zoom in on the tax amount and date. If a lunch receipt spans two photos, check that the last item on page 1 matches the first on page 2. A $24 lunch and an $8 taxi ride add up to $32 across three pages. Enter the lunch total just once.",
     ],
     [
       "Réunir des photos de reçus en un PDF",
@@ -140,12 +140,12 @@ export const practical: Guide[] = [
       "Sélectionnez les JPG ou PNG et utilisez les flèches pour suivre l’ordre de la note de frais. Ouvrez le PDF et zoomez sur la TVA et la date. Comptez une seule fois la ligne répétée.",
     ],
     [
-      "Pasar fotos de recibos a un solo PDF",
-      "Prepara una liquidación de gastos con un recibo legible por página A4.",
+      "Cómo convertir fotos de tickets y recibos en un PDF",
+      "Selecciona las fotos JPG o PNG en Imágenes a PDF, ordénalas según la hoja de gastos y descarga un solo PDF con una foto por página A4.",
       "Fotografía un tique desgastado",
       "Alisa el papel con luz indirecta. Toca el total para enfocar y deja visibles las cuatro esquinas. Recorta el fondo. Si el tique es muy largo, repite una línea en la siguiente foto como referencia.",
       "Comprueba los importes",
-      "Selecciona los JPG o PNG y usa las flechas para seguir el orden de los gastos. Abre el PDF y amplía el IVA y la fecha. Cuenta una sola vez la línea repetida.",
+      "Selecciona los JPG o PNG y usa las flechas para seguir el orden de los gastos. Abre el PDF y amplía el IVA y la fecha. Si un ticket de comida ocupa dos fotos, comprueba que la última línea de la primera foto coincida con la primera de la segunda. Una comida de 24 € y un taxi de 8 € suman 32 € en tres páginas. Anota la comida una sola vez.",
     ],
   ],
   [

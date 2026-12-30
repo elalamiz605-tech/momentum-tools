@@ -24,7 +24,7 @@ export const toolMetadata: Record<string, Record<string, Metadata>> = {
   "word-counter": {
     en: ["Word counter with reading and speaking time","Count words and characters with or without spaces. Set your speaking speed to estimate how long a speech will take."],
     fr: ["Compteur de mots, caractères et temps de parole","Comptez les mots et les caractères avec ou sans espaces. Ajustez votre débit pour estimer la durée d’un discours ou le temps de lecture."],
-    es: ["Contador de palabras y tiempo de lectura","Cuenta palabras y caracteres con o sin espacios. Ajusta la velocidad de lectura o el ritmo al hablar para estimar la duración de tu discurso."],
+    es: ["Contador de palabras y caracteres online gratis","Pega tu texto para contar palabras y caracteres con y sin espacios. Comprueba el límite de tu trabajo y calcula el tiempo de lectura o de exposición."],
   },
   "resize-image": {
     en: ["Resize an image in pixels online","Set the width of a JPG, PNG or WebP photo in pixels. The height adjusts automatically. See how to prepare a square photo for a form."],
