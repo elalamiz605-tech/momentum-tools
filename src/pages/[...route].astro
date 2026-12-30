@@ -336,6 +336,23 @@ const schema = {
                 </section>
               ),
             )}
+            {slugs[i] === "guides/receipts-to-pdf" && (
+              <section>
+                <h2>{t("How can I keep the PDF under 2 MB?", "Comment obtenir un PDF de moins de 2 Mo ?", "¿Cómo consigo un PDF de menos de 2 MB?")}</h2>
+                <p>{t(
+                  "For five photos, start with 300 KB per image. That leaves about 500 KB for the PDF structure and changes during conversion. The final size can vary. Check the downloaded file before uploading it.",
+                  "Pour cinq photos, vise d’abord 300 Ko par image. Cela laisse environ 500 Ko pour la structure du PDF et les variations liées à la conversion. Vérifie la taille du fichier téléchargé avant de l’envoyer.",
+                  "Para cinco fotos, empieza con 300 KB por imagen. Así quedan unos 500 KB para la estructura del PDF y los cambios durante la conversión. Comprueba el tamaño del archivo descargado antes de subirlo."
+                )}</p>
+                <p>{t(
+                  "Still over the limit? Crop the empty margins on the largest photo, compress that photo again and rebuild the PDF. Zoom in to check that you can still read the date, tax and total.",
+                  "Le fichier est encore trop lourd ? Recadre la photo la plus volumineuse pour enlever les marges vides, compresse-la à nouveau et recrée le PDF. Zoome pour vérifier que la date, la taxe et le total restent lisibles.",
+                  "¿Todavía supera el límite? Recorta los márgenes vacíos de la foto que más pesa, vuelve a comprimirla y genera el PDF de nuevo. Amplía la página para comprobar que se leen la fecha, los impuestos y el total."
+                )}</p>
+                <a class="next" href={path(l, 1)}>{t("Compress receipt photos", "Compresser les photos de reçus", "Comprimir fotos de recibos")} →</a>
+                <a class="next" href={path(l, 19)}>{t("Create the PDF", "Créer le PDF", "Crear el PDF")} →</a>
+              </section>
+            )}
             {i === legalId && publisher && registry && (
               <p>{t("Registration", "Immatriculation", "Inscripción registral")} · {registry}</p>
             )}
