@@ -25,7 +25,7 @@
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/qrcode": "^1.5.6",
-    "astro": "^7.5.3",
+    "astro": "^7.5.4",
     "docx": "^9.21.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
